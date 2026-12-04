@@ -111,7 +111,7 @@
       "configFile": "lakefile.lean"
     }
   ],
-  "name": "quantulate-x-qproof",
+  "name": "qproof",
   "lakeDir": ".lake",
   "fixedToolchain": true
 }
