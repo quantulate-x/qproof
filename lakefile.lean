@@ -1,7 +1,7 @@
 import Lake
 open Lake DSL
 
-package «quantulate-x-qproof» where
+package qproof where
   version := v!"0.1.0"
 
 require mathlib from git
