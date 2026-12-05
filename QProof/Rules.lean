@@ -81,10 +81,10 @@ theorem hadamardInvolutionRule_sound :
     ExactOperatorEq (Matrix2.mul Matrix2.hadamard Matrix2.hadamard) Matrix2.identity :=
   Matrix2.hadamard_sq
 
-end QuantulateX.QProof
-
 /-- The complete v1 catalog, in stable presentation order. -/
 def ruleDescriptors : List RuleDescriptor :=
   [pauliXRule, pauliYRule, pauliZRule, phaseSAdjointInverseRule,
    phaseSSquareZRule, hadamardInvolutionRule]
+
+end QuantulateX.QProof
 
