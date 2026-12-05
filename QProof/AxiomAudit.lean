@@ -14,5 +14,6 @@ The CI action additionally enforces the project's allowed axiom set.
 #print axioms QuantulateX.QProof.phaseSSquareZRule_sound
 #print axioms QuantulateX.QProof.hadamardInvolutionRule_sound
 #print axioms QuantulateX.QProof.exact_operator_equality_implies_global_phase
+#print axioms QuantulateX.QProof.exact_operator_equality_implies_single_qubit_context
 #print axioms QuantulateX.QProof.negative_identity_is_global_phase_equivalent
 #print axioms QuantulateX.QProof.negative_identity_is_not_exactly_equal
