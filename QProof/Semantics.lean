@@ -319,7 +319,8 @@ theorem applyEmbedded_identity {n : Nat} (qubit : Fin n)
     (state : QubitState n) :
     applyEmbedded Matrix2.identity qubit state = state := by
   funext output
-  simp [applyEmbedded, Matrix2.entry, Matrix2.identity, updateQubit]
+  cases h : output qubit <;>
+    simp [applyEmbedded, Matrix2.entry, Matrix2.identity, updateQubit, h]
 
 theorem negative_identity_is_global_phase_equivalent :
     UpToGlobalPhase (Matrix2.scale (-1) Matrix2.identity) Matrix2.identity := by
