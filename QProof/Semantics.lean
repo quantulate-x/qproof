@@ -125,14 +125,14 @@ theorem exact_operator_equality_implies_global_phase
 composed before and after both sides. This is an algebraic 2×2 context,
 not yet a multi-qubit QCI circuit-context theorem. -/
 def SingleQubitContextEq (left right : Matrix2) : Prop :=
-  ∀ prefix suffix : Matrix2,
-    Matrix2.mul (Matrix2.mul prefix left) suffix =
-      Matrix2.mul (Matrix2.mul prefix right) suffix
+  ∀ leftContext rightContext : Matrix2,
+    Matrix2.mul (Matrix2.mul leftContext left) rightContext =
+      Matrix2.mul (Matrix2.mul leftContext right) rightContext
 
 theorem exact_operator_equality_implies_single_qubit_context
     {left right : Matrix2} (h : ExactOperatorEq left right) :
     SingleQubitContextEq left right := by
-  intro prefix suffix
+  intro leftContext rightContext
   rw [h]
 
 theorem negative_identity_is_global_phase_equivalent :
