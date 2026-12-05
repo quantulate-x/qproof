@@ -6,6 +6,8 @@ QProof is the formal-semantics and rewrite-proof component of Quantulate-X.
 
 **Lean CI:** The corrected build and explicit axiom audit passed in [run 47460865442](https://github.com/quantulate-x/qproof/actions/runs/47460865442). Lake compiled 6,378 jobs; the axiom-audit tool inspected 161 declarations under the `QProof` module prefix and accepted only `propext`, `Classical.choice`, and `Quot.sound`. Both S/Sdg inverse directions and the algebraic single-qubit context-preservation theorem are included in the verified source.
 
+A follow-up source extension now formalizes the QCI 1.0 single-qubit gate subset and proves that the v1 rewrites preserve any surrounding one-qubit gate sequence in QCI array order. This new extension is pending verification in [run 47461773458](https://github.com/quantulate-x/qproof/actions/runs/47461773458); do not treat its context theorem references as verified until the Lean build and axiom audit pass.
+
 The initial Lean foundation formalizes exact single-qubit operators as 2×2
 complex matrices and proves:
 
