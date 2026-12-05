@@ -1,6 +1,6 @@
 import QProof.Semantics
 
-namespace QuantulateX.QProof
+namespace Quosep.QProof
 
 /-- Stable identifiers exported to downstream rewrite tooling. -/
 inductive RuleId
@@ -38,22 +38,22 @@ structure RuleDescriptor where
   precondition : Prop
 
 def pauliXRule : RuleDescriptor :=
-  ⟨.pauliXInvolution, 1, .exactOperator, "QuantulateX.QProof.pauliXRule_sound", "QuantulateX.QProof.pauliXRule_qci_embedded_context", "QuantulateX.QProof.pauliXRule_qci_controlled_embedded_context", True⟩
+  ⟨.pauliXInvolution, 1, .exactOperator, "Quosep.QProof.pauliXRule_sound", "Quosep.QProof.pauliXRule_qci_embedded_context", "Quosep.QProof.pauliXRule_qci_controlled_embedded_context", True⟩
 
 def pauliYRule : RuleDescriptor :=
-  ⟨.pauliYInvolution, 1, .exactOperator, "QuantulateX.QProof.pauliYRule_sound", "QuantulateX.QProof.pauliYRule_qci_embedded_context", "QuantulateX.QProof.pauliYRule_qci_controlled_embedded_context", True⟩
+  ⟨.pauliYInvolution, 1, .exactOperator, "Quosep.QProof.pauliYRule_sound", "Quosep.QProof.pauliYRule_qci_embedded_context", "Quosep.QProof.pauliYRule_qci_controlled_embedded_context", True⟩
 
 def pauliZRule : RuleDescriptor :=
-  ⟨.pauliZInvolution, 1, .exactOperator, "QuantulateX.QProof.pauliZRule_sound", "QuantulateX.QProof.pauliZRule_qci_embedded_context", "QuantulateX.QProof.pauliZRule_qci_controlled_embedded_context", True⟩
+  ⟨.pauliZInvolution, 1, .exactOperator, "Quosep.QProof.pauliZRule_sound", "Quosep.QProof.pauliZRule_qci_embedded_context", "Quosep.QProof.pauliZRule_qci_controlled_embedded_context", True⟩
 
 def phaseSAdjointInverseRule : RuleDescriptor :=
-  ⟨.phaseSAdjointInverse, 1, .exactOperator, "QuantulateX.QProof.phaseSAdjointInverseRule_sound", "QuantulateX.QProof.phaseSAdjointInverseRule_qci_embedded_context_both_orders", "QuantulateX.QProof.phaseSAdjointInverseRule_qci_controlled_embedded_context_both_orders", True⟩
+  ⟨.phaseSAdjointInverse, 1, .exactOperator, "Quosep.QProof.phaseSAdjointInverseRule_sound", "Quosep.QProof.phaseSAdjointInverseRule_qci_embedded_context_both_orders", "Quosep.QProof.phaseSAdjointInverseRule_qci_controlled_embedded_context_both_orders", True⟩
 
 def phaseSSquareZRule : RuleDescriptor :=
-  ⟨.phaseSSquareZ, 1, .exactOperator, "QuantulateX.QProof.phaseSSquareZRule_sound", "QuantulateX.QProof.phaseSSquareZRule_qci_embedded_context", "QuantulateX.QProof.phaseSSquareZRule_qci_controlled_embedded_context", True⟩
+  ⟨.phaseSSquareZ, 1, .exactOperator, "Quosep.QProof.phaseSSquareZRule_sound", "Quosep.QProof.phaseSSquareZRule_qci_embedded_context", "Quosep.QProof.phaseSSquareZRule_qci_controlled_embedded_context", True⟩
 
 def hadamardInvolutionRule : RuleDescriptor :=
-  ⟨.hadamardInvolution, 1, .exactOperator, "QuantulateX.QProof.hadamardInvolutionRule_sound", "QuantulateX.QProof.hadamardInvolutionRule_qci_embedded_context", "QuantulateX.QProof.hadamardInvolutionRule_qci_controlled_embedded_context", True⟩
+  ⟨.hadamardInvolution, 1, .exactOperator, "Quosep.QProof.hadamardInvolutionRule_sound", "Quosep.QProof.hadamardInvolutionRule_qci_embedded_context", "Quosep.QProof.hadamardInvolutionRule_qci_controlled_embedded_context", True⟩
 
 theorem pauliXRule_sound :
     ExactOperatorEq (Matrix2.mul Matrix2.pauliX Matrix2.pauliX) Matrix2.identity :=
@@ -321,5 +321,5 @@ def ruleDescriptors : List RuleDescriptor :=
   [pauliXRule, pauliYRule, pauliZRule, phaseSAdjointInverseRule,
    phaseSSquareZRule, hadamardInvolutionRule]
 
-end QuantulateX.QProof
+end Quosep.QProof
 
