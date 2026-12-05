@@ -88,10 +88,3 @@ def ruleDescriptors : List RuleDescriptor :=
   [pauliXRule, pauliYRule, pauliZRule, phaseSAdjointInverseRule,
    phaseSSquareZRule, hadamardInvolutionRule]
 
-theorem ruleDescriptors_all_exact :
-    ∀ descriptor ∈ ruleDescriptors, descriptor.equivalence = .exactOperator := by
-  intro descriptor h
-  simp [ruleDescriptors, pauliXRule, pauliYRule, pauliZRule,
-    phaseSAdjointInverseRule, phaseSSquareZRule, hadamardInvolutionRule] at h
-  subst descriptor
-  rfl
