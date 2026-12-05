@@ -1,10 +1,10 @@
-# Quantulate-X QProof
+# Quosep QProof
 
-QProof is the platform-wide formal verification foundation for Quantulate-X. It provides machine-checked mathematical semantics, reusable lemmas, invariant statements, and versioned theorem evidence. QOpt is one consumer; QShrink, QCI, QSim/QCUDA, QPlanner, and QOrchestrator can also use its formal contracts when their mappings and preconditions are established.
+QProof is the platform-wide formal verification foundation for Quosep. It provides machine-checked mathematical semantics, reusable lemmas, invariant statements, and versioned theorem evidence. QOpt is one consumer; QShrink, QCI, QSim/QCUDA, QPlanner, and QOrchestrator can also use its formal contracts when their mappings and preconditions are established.
 
 ## Current scope
 
-The initial single-qubit operator identities and arbitrary-width circuit-context proofs passed Lean compilation and the explicit axiom-audit policy in [run 47476612215](https://github.com/quantulate-x/qproof/actions/runs/47476612215). The controlled-gate context extension then passed the same checks in [run 47478814844](https://github.com/quantulate-x/qproof/actions/runs/47478814844): Lake compiled 6,378 jobs, and the new controlled-context theorem declarations were included in `QProof/AxiomAudit.lean`. The accepted axiom set remains `propext`, `Classical.choice`, and `Quot.sound`.
+The initial single-qubit operator identities and arbitrary-width circuit-context proofs passed Lean compilation and the explicit axiom-audit policy in [run 47476612215](https://github.com/quosep/qproof/actions/runs/47476612215). The controlled-gate context extension then passed the same checks in [run 47478814844](https://github.com/quosep/qproof/actions/runs/47478814844): Lake compiled 6,378 jobs, and the new controlled-context theorem declarations were included in `QProof/AxiomAudit.lean`. The accepted axiom set remains `propext`, `Classical.choice`, and `Quot.sound`.
 
 The initial Lean foundation formalizes exact single-qubit operators as 2×2 complex matrices and proves:
 
@@ -14,7 +14,7 @@ The initial Lean foundation formalizes exact single-qubit operators as 2×2 comp
 - Hadamard squared is identity using the QCI 1.0 normalization coefficient.
 - Exact matrix equality is distinct from equality up to a unit-modulus global phase; negative identity is a concrete counterexample to the converse.
 
-Stable rewrite identifiers, version 1 descriptors, theorem references, and the Lean-side catalog are defined in `QProof/Rules.lean`. The repository also exports a runtime-free Rust crate, `quantulate-x-qproof-catalog`, which provides the canonical stable IDs, ordered gate patterns, replacements, theorem references, preconditions, and equivalence kinds to QOpt and QShrink. The crate has no Lean/Mathlib runtime dependency; CI checks that each exported theorem name exists in the Lean source, while the separate Lean job kernel-checks the proof declarations and axiom audit. QCI v1 gate mapping, operation-array order, and positive/negative control representation fixtures pass alongside the Lean build in [run 47480991905](https://github.com/quantulate-x/qproof/actions/runs/47480991905). The Rust catalog test suite uses QCI only as a dev dependency. This is an initial conformance layer, not yet an exhaustive proof of the Rust-to-Lean semantic correspondence.
+Stable rewrite identifiers, version 1 descriptors, theorem references, and the Lean-side catalog are defined in `QProof/Rules.lean`. The repository also exports a runtime-free Rust crate, `quosep-qproof-catalog`, which provides the canonical stable IDs, ordered gate patterns, replacements, theorem references, preconditions, and equivalence kinds to QOpt and QShrink. The crate has no Lean/Mathlib runtime dependency; CI checks that each exported theorem name exists in the Lean source, while the separate Lean job kernel-checks the proof declarations and axiom audit. QCI v1 gate mapping, operation-array order, and positive/negative control representation fixtures pass alongside the Lean build in [run 47480991905](https://github.com/quosep/qproof/actions/runs/47480991905). The Rust catalog test suite uses QCI only as a dev dependency. This is an initial conformance layer, not yet an exhaustive proof of the Rust-to-Lean semantic correspondence.
 
 ## Arbitrary-width semantics
 
@@ -26,7 +26,7 @@ The six v1 rewrites are proven in arbitrary-width contexts for both:
 
 For controlled rewrites, the two adjacent gates must use the same target and identical ordered control predicates. The proof includes both S/Sdg orders. The controlled context theorem permits arbitrary supported controlled or uncontrolled operations before and after the rewritten pair. QCI validation supplies the target/control disjointness precondition.
 
-The controlled semantics and six rule-specific controlled-context theorems passed Lean build and axiom audit in [run 47478814844](https://github.com/quantulate-x/qproof/actions/runs/47478814844). The build compiled 6,378 Lake jobs. The audit explicitly prints the six new controlled-context theorem dependencies, all within the accepted axiom set.
+The controlled semantics and six rule-specific controlled-context theorems passed Lean build and axiom audit in [run 47478814844](https://github.com/quosep/qproof/actions/runs/47478814844). The build compiled 6,378 Lake jobs. The audit explicitly prints the six new controlled-context theorem dependencies, all within the accepted axiom set.
 
 This is not a proof of arbitrary circuit equivalence. T/Tdg, arbitrary-angle rotations, multi-qubit gate operators such as CZ/SWAP, measurement, reset, noise, and dynamic classical control remain outside this formalized subset.
 
