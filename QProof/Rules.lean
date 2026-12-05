@@ -32,25 +32,26 @@ structure RuleDescriptor where
   id : RuleId
   version : Nat
   equivalence : EquivalenceKind
+  theoremRef : String
   precondition : Prop
 
 def pauliXRule : RuleDescriptor :=
-  ⟨.pauliXInvolution, 1, .exactOperator, True⟩
+  ⟨.pauliXInvolution, 1, .exactOperator, "QuantulateX.QProof.pauliXRule_sound", True⟩
 
 def pauliYRule : RuleDescriptor :=
-  ⟨.pauliYInvolution, 1, .exactOperator, True⟩
+  ⟨.pauliYInvolution, 1, .exactOperator, "QuantulateX.QProof.pauliYRule_sound", True⟩
 
 def pauliZRule : RuleDescriptor :=
-  ⟨.pauliZInvolution, 1, .exactOperator, True⟩
+  ⟨.pauliZInvolution, 1, .exactOperator, "QuantulateX.QProof.pauliZRule_sound", True⟩
 
 def phaseSAdjointInverseRule : RuleDescriptor :=
-  ⟨.phaseSAdjointInverse, 1, .exactOperator, True⟩
+  ⟨.phaseSAdjointInverse, 1, .exactOperator, "QuantulateX.QProof.phaseSAdjointInverseRule_sound", True⟩
 
 def phaseSSquareZRule : RuleDescriptor :=
-  ⟨.phaseSSquareZ, 1, .exactOperator, True⟩
+  ⟨.phaseSSquareZ, 1, .exactOperator, "QuantulateX.QProof.phaseSSquareZRule_sound", True⟩
 
 def hadamardInvolutionRule : RuleDescriptor :=
-  ⟨.hadamardInvolution, 1, .exactOperator, True⟩
+  ⟨.hadamardInvolution, 1, .exactOperator, "QuantulateX.QProof.hadamardInvolutionRule_sound", True⟩
 
 theorem pauliXRule_sound :
     ExactOperatorEq (Matrix2.mul Matrix2.pauliX Matrix2.pauliX) Matrix2.identity :=
@@ -81,3 +82,16 @@ theorem hadamardInvolutionRule_sound :
   Matrix2.hadamard_sq
 
 end QuantulateX.QProof
+
+/-- The complete v1 catalog, in stable presentation order. -/
+def ruleDescriptors : List RuleDescriptor :=
+  [pauliXRule, pauliYRule, pauliZRule, phaseSAdjointInverseRule,
+   phaseSSquareZRule, hadamardInvolutionRule]
+
+theorem ruleDescriptors_all_exact :
+    ∀ descriptor ∈ ruleDescriptors, descriptor.equivalence = .exactOperator := by
+  intro descriptor h
+  simp [ruleDescriptors, pauliXRule, pauliYRule, pauliZRule,
+    phaseSAdjointInverseRule, phaseSSquareZRule, hadamardInvolutionRule] at h
+  subst descriptor
+  rfl
