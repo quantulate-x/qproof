@@ -37,22 +37,22 @@ structure RuleDescriptor where
   precondition : Prop
 
 def pauliXRule : RuleDescriptor :=
-  ⟨.pauliXInvolution, 1, .exactOperator, "QuantulateX.QProof.pauliXRule_sound", "QuantulateX.QProof.pauliXRule_qci_context", True⟩
+  ⟨.pauliXInvolution, 1, .exactOperator, "QuantulateX.QProof.pauliXRule_sound", "QuantulateX.QProof.pauliXRule_qci_embedded_context", True⟩
 
 def pauliYRule : RuleDescriptor :=
-  ⟨.pauliYInvolution, 1, .exactOperator, "QuantulateX.QProof.pauliYRule_sound", "QuantulateX.QProof.pauliYRule_qci_context", True⟩
+  ⟨.pauliYInvolution, 1, .exactOperator, "QuantulateX.QProof.pauliYRule_sound", "QuantulateX.QProof.pauliYRule_qci_embedded_context", True⟩
 
 def pauliZRule : RuleDescriptor :=
-  ⟨.pauliZInvolution, 1, .exactOperator, "QuantulateX.QProof.pauliZRule_sound", "QuantulateX.QProof.pauliZRule_qci_context", True⟩
+  ⟨.pauliZInvolution, 1, .exactOperator, "QuantulateX.QProof.pauliZRule_sound", "QuantulateX.QProof.pauliZRule_qci_embedded_context", True⟩
 
 def phaseSAdjointInverseRule : RuleDescriptor :=
-  ⟨.phaseSAdjointInverse, 1, .exactOperator, "QuantulateX.QProof.phaseSAdjointInverseRule_sound", "QuantulateX.QProof.phaseSAdjointInverseRule_qci_context_both_orders", True⟩
+  ⟨.phaseSAdjointInverse, 1, .exactOperator, "QuantulateX.QProof.phaseSAdjointInverseRule_sound", "QuantulateX.QProof.phaseSAdjointInverseRule_qci_embedded_context_both_orders", True⟩
 
 def phaseSSquareZRule : RuleDescriptor :=
-  ⟨.phaseSSquareZ, 1, .exactOperator, "QuantulateX.QProof.phaseSSquareZRule_sound", "QuantulateX.QProof.phaseSSquareZRule_qci_context", True⟩
+  ⟨.phaseSSquareZ, 1, .exactOperator, "QuantulateX.QProof.phaseSSquareZRule_sound", "QuantulateX.QProof.phaseSSquareZRule_qci_embedded_context", True⟩
 
 def hadamardInvolutionRule : RuleDescriptor :=
-  ⟨.hadamardInvolution, 1, .exactOperator, "QuantulateX.QProof.hadamardInvolutionRule_sound", "QuantulateX.QProof.hadamardInvolutionRule_qci_context", True⟩
+  ⟨.hadamardInvolution, 1, .exactOperator, "QuantulateX.QProof.hadamardInvolutionRule_sound", "QuantulateX.QProof.hadamardInvolutionRule_qci_embedded_context", True⟩
 
 theorem pauliXRule_sound :
     ExactOperatorEq (Matrix2.mul Matrix2.pauliX Matrix2.pauliX) Matrix2.identity :=
@@ -146,6 +146,81 @@ theorem phaseSAdjointInverseRule_qci_context_both_orders
       qciCircuitOperator (before ++ [.I] ++ after)) :=
   ⟨phaseSAdjointInverseRule_qci_context before after,
    phaseSAdjointInverseRule_qci_context_reverse before after⟩
+
+/-- Pauli X involution preserves arbitrary-width QCI contexts. -/
+theorem pauliXRule_qci_embedded_context {n : Nat} (qubit : Fin n)
+    (before after : List (QciEmbeddedOperation n)) (initial : QubitState n) :
+    applyQciEmbeddedSequence
+      (before ++ [⟨qubit, .X⟩, ⟨qubit, .X⟩] ++ after) initial =
+    applyQciEmbeddedSequence
+      (before ++ [⟨qubit, .I⟩] ++ after) initial := by
+  exact qciEmbeddedPair_context_rewrite qubit .X .X .I
+    (by simpa [QciSingleQubitGate.operator] using Matrix2.pauliX_sq)
+    before after initial
+
+/-- Pauli Y involution preserves arbitrary-width QCI contexts. -/
+theorem pauliYRule_qci_embedded_context {n : Nat} (qubit : Fin n)
+    (before after : List (QciEmbeddedOperation n)) (initial : QubitState n) :
+    applyQciEmbeddedSequence
+      (before ++ [⟨qubit, .Y⟩, ⟨qubit, .Y⟩] ++ after) initial =
+    applyQciEmbeddedSequence
+      (before ++ [⟨qubit, .I⟩] ++ after) initial := by
+  exact qciEmbeddedPair_context_rewrite qubit .Y .Y .I
+    (by simpa [QciSingleQubitGate.operator] using Matrix2.pauliY_sq)
+    before after initial
+
+/-- Pauli Z involution preserves arbitrary-width QCI contexts. -/
+theorem pauliZRule_qci_embedded_context {n : Nat} (qubit : Fin n)
+    (before after : List (QciEmbeddedOperation n)) (initial : QubitState n) :
+    applyQciEmbeddedSequence
+      (before ++ [⟨qubit, .Z⟩, ⟨qubit, .Z⟩] ++ after) initial =
+    applyQciEmbeddedSequence
+      (before ++ [⟨qubit, .I⟩] ++ after) initial := by
+  exact qciEmbeddedPair_context_rewrite qubit .Z .Z .I
+    (by simpa [QciSingleQubitGate.operator] using Matrix2.pauliZ_sq)
+    before after initial
+
+/-- Both S/Sdg inverse orders preserve arbitrary-width QCI contexts. -/
+theorem phaseSAdjointInverseRule_qci_embedded_context_both_orders
+    {n : Nat} (qubit : Fin n) (before after : List (QciEmbeddedOperation n))
+    (initial : QubitState n) :
+    (applyQciEmbeddedSequence
+      (before ++ [⟨qubit, .S⟩, ⟨qubit, .Sdg⟩] ++ after) initial =
+      applyQciEmbeddedSequence
+        (before ++ [⟨qubit, .I⟩] ++ after) initial) ∧
+    (applyQciEmbeddedSequence
+      (before ++ [⟨qubit, .Sdg⟩, ⟨qubit, .S⟩] ++ after) initial =
+      applyQciEmbeddedSequence
+        (before ++ [⟨qubit, .I⟩] ++ after) initial) := by
+  constructor
+  · exact qciEmbeddedPair_context_rewrite qubit .S .Sdg .I
+      (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseSdg_mul_phaseS)
+      before after initial
+  · exact qciEmbeddedPair_context_rewrite qubit .Sdg .S .I
+      (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseS_mul_phaseSdg)
+      before after initial
+
+/-- S squared equals Z in arbitrary-width QCI contexts. -/
+theorem phaseSSquareZRule_qci_embedded_context {n : Nat} (qubit : Fin n)
+    (before after : List (QciEmbeddedOperation n)) (initial : QubitState n) :
+    applyQciEmbeddedSequence
+      (before ++ [⟨qubit, .S⟩, ⟨qubit, .S⟩] ++ after) initial =
+    applyQciEmbeddedSequence
+      (before ++ [⟨qubit, .Z⟩] ++ after) initial := by
+  exact qciEmbeddedPair_context_rewrite qubit .S .S .Z
+    (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseS_sq)
+    before after initial
+
+/-- Hadamard involution preserves arbitrary-width QCI contexts. -/
+theorem hadamardInvolutionRule_qci_embedded_context {n : Nat} (qubit : Fin n)
+    (before after : List (QciEmbeddedOperation n)) (initial : QubitState n) :
+    applyQciEmbeddedSequence
+      (before ++ [⟨qubit, .H⟩, ⟨qubit, .H⟩] ++ after) initial =
+    applyQciEmbeddedSequence
+      (before ++ [⟨qubit, .I⟩] ++ after) initial := by
+  exact qciEmbeddedPair_context_rewrite qubit .H .H .I
+    (by simpa [QciSingleQubitGate.operator] using Matrix2.hadamard_sq)
+    before after initial
 
 /-- The complete v1 catalog, in stable presentation order. -/
 def ruleDescriptors : List RuleDescriptor :=
