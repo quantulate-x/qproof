@@ -227,6 +227,19 @@ mod tests {
     }
 
     #[test]
+    fn stable_rule_ids_and_versions_match_the_lean_catalog() {
+        assert!(LEAN_RULES.contains("def RuleId.version (_ : RuleId) : Nat := 1"));
+        for rule in RULES_V1 {
+            assert!(
+                LEAN_RULES.contains(&format!("=> \"{}\"", rule.id.stable_name())),
+                "Lean stable RuleId mapping missing: {}",
+                rule.id.stable_name()
+            );
+            assert_eq!(rule.version, 1);
+        }
+    }
+
+    #[test]
     fn every_exported_theorem_reference_exists_in_lean_source() {
         for rule in RULES_V1 {
             for theorem in [
