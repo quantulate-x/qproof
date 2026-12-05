@@ -17,4 +17,7 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           use-mathlib-cache: true
+          nanoda-allow-sorry: false
+          axiom-audit: true
+          axiom-audit-allow: propext,Classical.choice,Quot.sound
       - run: lake build
