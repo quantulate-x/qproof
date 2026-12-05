@@ -4,7 +4,7 @@ QProof is the formal-semantics and rewrite-proof component of Quantulate-X.
 
 ## Current scope
 
-**Lean CI:** The initial single-qubit circuit-context extension passed in [run 47461773458](https://github.com/quantulate-x/qproof/actions/runs/47461773458). The arbitrary-width embedding foundation and its sequence-context lifting lemmas then passed Lean build and explicit axiom audit in [run 47476066137](https://github.com/quantulate-x/qproof/actions/runs/47476066137): Lake compiled 6,378 jobs, and the audit inspected 280 declarations under the `QProof` module prefix. Only `propext`, `Classical.choice`, and `Quot.sound` were accepted.
+**Lean CI:** The initial single-qubit circuit-context extension passed in [run 47461773458](https://github.com/quantulate-x/qproof/actions/runs/47461773458). The arbitrary-width statevector foundation and all six v1 rule-specific context proofs then passed Lean build and explicit axiom audit in [run 47476612215](https://github.com/quantulate-x/qproof/actions/runs/47476612215): Lake compiled 6,378 jobs, and the audit inspected 289 declarations under the `QProof` module prefix. Only `propext`, `Classical.choice`, and `Quot.sound` were accepted.
 
 The initial Lean foundation formalizes exact single-qubit operators as 2×2
 complex matrices and proves:
