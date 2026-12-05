@@ -4,7 +4,7 @@ QProof is the formal-semantics and rewrite-proof component of Quantulate-X.
 
 ## Current scope
 
-**Lean CI:** The first genuine build passed in [run 47459520974](https://github.com/quantulate-x/qproof/actions/runs/47459520974): Lake compiled 6,378 jobs, including `QProof.Semantics`, `QProof.Rules`, and `QProof.AxiomAudit`. The audit reported only Lean's standard `propext`, `Classical.choice`, and `Quot.sound` dependencies for the reviewed theorem set. A follow-up commit enables CI's explicit sorry/axiom policy and includes both S/Sdg inverse directions in the exported rule theorem; that stricter CI run is [run 47460087510](https://github.com/quantulate-x/qproof/actions/runs/47460087510) and is pending.
+**Lean CI:** The first genuine build passed in [run 47459520974](https://github.com/quantulate-x/qproof/actions/runs/47459520974): Lake compiled 6,378 jobs, including `QProof.Semantics`, `QProof.Rules`, and `QProof.AxiomAudit`. The audit reported only Lean's standard `propext`, `Classical.choice`, and `Quot.sound` dependencies for the reviewed theorem set. A follow-up commit enables CI's explicit sorry/axiom policy and includes both S/Sdg inverse directions in the exported rule theorem; that stricter CI run is [run 47460865442](https://github.com/quantulate-x/qproof/actions/runs/47460865442) and is pending.
 
 The initial Lean foundation formalizes exact single-qubit operators as 2×2
 complex matrices and proves:
