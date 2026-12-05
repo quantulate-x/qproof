@@ -279,6 +279,60 @@ mod tests {
     }
 
     #[test]
+    fn qci_operation_order_and_control_fields_match_the_lean_model() {
+        use quantulate_x_qci::{Circuit, Control, GateOperation, Operation};
+
+        let mut circuit = Circuit::new(3);
+        let mut controlled_x = GateOperation::new(quantulate_x_qci::Gate::X, vec![0]);
+        controlled_x.controls = vec![
+            Control {
+                qubit: 1,
+                value: true,
+            },
+            Control {
+                qubit: 2,
+                value: false,
+            },
+        ];
+        circuit.operations.push(Operation::Gate(controlled_x));
+        circuit.operations.push(Operation::Gate(GateOperation::new(
+            quantulate_x_qci::Gate::H,
+            vec![2],
+        )));
+        circuit.validate().unwrap();
+
+        let mapped: Vec<_> = circuit
+            .operations
+            .iter()
+            .map(|operation| {
+                let Operation::Gate(gate) = operation else {
+                    panic!("fixture contains only gates");
+                };
+                (
+                    qci_gate_symbol(gate.gate).unwrap(),
+                    gate.targets[0],
+                    gate.controls
+                        .iter()
+                        .map(|control| (control.qubit, control.value))
+                        .collect::<Vec<_>>(),
+                )
+            })
+            .collect();
+
+        assert_eq!(
+            mapped,
+            vec![
+                (GateSymbol::X, 0, vec![(1, true), (2, false)]),
+                (GateSymbol::H, 2, vec![]),
+            ]
+        );
+        assert!(LEAN_SEMANTICS.contains("abbrev QciControl (n : Nat) := Fin n × Bool"));
+        assert!(LEAN_SEMANTICS.contains("basis control.1 = control.2"));
+        assert!(LEAN_SEMANTICS.contains("operations.foldl"));
+        assert!(LEAN_SEMANTICS.contains("controls : List (QciControl n)"));
+    }
+
+    #[test]
     fn v1_rules_are_exact_operator_equalities() {
         assert_eq!(RULES_V1.len(), 6);
         assert_eq!(
