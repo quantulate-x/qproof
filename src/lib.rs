@@ -195,8 +195,8 @@ mod tests {
     const LEAN_RULES: &str = include_str!("../QProof/Rules.lean");
     const LEAN_SEMANTICS: &str = include_str!("../QProof/Semantics.lean");
 
-    fn qci_gate_symbol(gate: quantulate_x_qci::Gate) -> Option<GateSymbol> {
-        use quantulate_x_qci::Gate as QciGate;
+    fn qci_gate_symbol(gate: quosep_qci::Gate) -> Option<GateSymbol> {
+        use quosep_qci::Gate as QciGate;
         Some(match gate {
             QciGate::I => GateSymbol::I,
             QciGate::X => GateSymbol::X,
@@ -259,7 +259,7 @@ mod tests {
 
     #[test]
     fn qci_v1_gate_mapping_matches_the_lean_formal_subset() {
-        use quantulate_x_qci::Gate as QciGate;
+        use quosep_qci::Gate as QciGate;
 
         let supported = [
             (QciGate::I, GateSymbol::I, "I", "Matrix2.identity"),
@@ -298,10 +298,10 @@ mod tests {
 
     #[test]
     fn qci_operation_order_and_control_fields_match_the_lean_model() {
-        use quantulate_x_qci::{Circuit, Control, GateOperation, Operation};
+        use quosep_qci::{Circuit, Control, GateOperation, Operation};
 
         let mut circuit = Circuit::new(3);
-        let mut controlled_x = GateOperation::new(quantulate_x_qci::Gate::X, vec![0]);
+        let mut controlled_x = GateOperation::new(quosep_qci::Gate::X, vec![0]);
         controlled_x.controls = vec![
             Control {
                 qubit: 1,
@@ -314,7 +314,7 @@ mod tests {
         ];
         circuit.operations.push(Operation::Gate(controlled_x));
         circuit.operations.push(Operation::Gate(GateOperation::new(
-            quantulate_x_qci::Gate::H,
+            quosep_qci::Gate::H,
             vec![2],
         )));
         circuit.validate().unwrap();
