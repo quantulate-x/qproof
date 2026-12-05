@@ -31,3 +31,4 @@ The CI action additionally enforces the project's allowed axiom set.
 #print axioms QuantulateX.QProof.applyEmbedded_identity
 #print axioms QuantulateX.QProof.applyEmbeddedSequence_append
 #print axioms QuantulateX.QProof.applyEmbeddedSequence_context_rewrite
+#print axioms QuantulateX.QProof.updateQubit_self
