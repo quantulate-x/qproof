@@ -1,6 +1,6 @@
 # Quantulate-X QProof
 
-QProof is the formal-semantics and rewrite-proof component of Quantulate-X.
+QProof is the platform-wide formal verification foundation for Quantulate-X. It provides machine-checked mathematical semantics, reusable lemmas, invariant statements, and versioned theorem evidence. QOpt is one consumer; QShrink, QCI, QSim/QCUDA, QPlanner, and QOrchestrator can also use its formal contracts when their mappings and preconditions are established.
 
 ## Current scope
 
