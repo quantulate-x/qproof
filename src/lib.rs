@@ -31,7 +31,15 @@ impl RuleId {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum GateSymbol { I, X, Y, Z, H, S, Sdg }
+pub enum GateSymbol {
+    I,
+    X,
+    Y,
+    Z,
+    H,
+    S,
+    Sdg,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RulePattern {
@@ -61,20 +69,53 @@ pub struct RuleDescriptor {
 /// Semantic version of the exported catalog schema and rule set.
 pub const CATALOG_REVISION: &str = "qproof-catalog-v1";
 
-const XX: &[RulePattern] = &[RulePattern { left: GateSymbol::X, right: GateSymbol::X, replacement: GateSymbol::I }];
-const YY: &[RulePattern] = &[RulePattern { left: GateSymbol::Y, right: GateSymbol::Y, replacement: GateSymbol::I }];
-const ZZ: &[RulePattern] = &[RulePattern { left: GateSymbol::Z, right: GateSymbol::Z, replacement: GateSymbol::I }];
+const XX: &[RulePattern] = &[RulePattern {
+    left: GateSymbol::X,
+    right: GateSymbol::X,
+    replacement: GateSymbol::I,
+}];
+const YY: &[RulePattern] = &[RulePattern {
+    left: GateSymbol::Y,
+    right: GateSymbol::Y,
+    replacement: GateSymbol::I,
+}];
+const ZZ: &[RulePattern] = &[RulePattern {
+    left: GateSymbol::Z,
+    right: GateSymbol::Z,
+    replacement: GateSymbol::I,
+}];
 const SS_DG: &[RulePattern] = &[
-    RulePattern { left: GateSymbol::S, right: GateSymbol::Sdg, replacement: GateSymbol::I },
-    RulePattern { left: GateSymbol::Sdg, right: GateSymbol::S, replacement: GateSymbol::I },
+    RulePattern {
+        left: GateSymbol::S,
+        right: GateSymbol::Sdg,
+        replacement: GateSymbol::I,
+    },
+    RulePattern {
+        left: GateSymbol::Sdg,
+        right: GateSymbol::S,
+        replacement: GateSymbol::I,
+    },
 ];
-const SS: &[RulePattern] = &[RulePattern { left: GateSymbol::S, right: GateSymbol::S, replacement: GateSymbol::Z }];
-const HH: &[RulePattern] = &[RulePattern { left: GateSymbol::H, right: GateSymbol::H, replacement: GateSymbol::I }];
+const SS: &[RulePattern] = &[RulePattern {
+    left: GateSymbol::S,
+    right: GateSymbol::S,
+    replacement: GateSymbol::Z,
+}];
+const HH: &[RulePattern] = &[RulePattern {
+    left: GateSymbol::H,
+    right: GateSymbol::H,
+    replacement: GateSymbol::I,
+}];
 
 /// Finds a canonical v1 rewrite pattern by ordered gate symbols.
-pub fn match_pattern(left: GateSymbol, right: GateSymbol) -> Option<(&'static RuleDescriptor, GateSymbol)> {
+pub fn match_pattern(
+    left: GateSymbol,
+    right: GateSymbol,
+) -> Option<(&'static RuleDescriptor, GateSymbol)> {
     RULES_V1.iter().find_map(|rule| {
-        rule.patterns.iter().find(|pattern| pattern.left == left && pattern.right == right)
+        rule.patterns
+            .iter()
+            .find(|pattern| pattern.left == left && pattern.right == right)
             .map(|pattern| (rule, pattern.replacement))
     })
 }
@@ -185,8 +226,14 @@ mod tests {
     #[test]
     fn v1_rules_are_exact_operator_equalities() {
         assert_eq!(RULES_V1.len(), 6);
-        assert_eq!(match_pattern(GateSymbol::Sdg, GateSymbol::S).unwrap().1, GateSymbol::I);
-        assert_eq!(match_pattern(GateSymbol::S, GateSymbol::S).unwrap().1, GateSymbol::Z);
+        assert_eq!(
+            match_pattern(GateSymbol::Sdg, GateSymbol::S).unwrap().1,
+            GateSymbol::I
+        );
+        assert_eq!(
+            match_pattern(GateSymbol::S, GateSymbol::S).unwrap().1,
+            GateSymbol::Z
+        );
         assert!(match_pattern(GateSymbol::X, GateSymbol::Y).is_none());
         assert!(RULES_V1
             .iter()
