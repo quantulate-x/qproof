@@ -82,6 +82,59 @@ theorem hadamardInvolutionRule_sound :
     ExactOperatorEq (Matrix2.mul Matrix2.hadamard Matrix2.hadamard) Matrix2.identity :=
   Matrix2.hadamard_sq
 
+
+/-- Pauli X involution is valid in every one-qubit QCI gate context. -/
+theorem pauliXRule_qci_context (before after : List QciSingleQubitGate) :
+    qciCircuitOperator (before ++ [.X, .X] ++ after) =
+      qciCircuitOperator (before ++ [.I] ++ after) := by
+  apply qciCircuit_context_rewrite
+  simpa [QciSingleQubitGate.operator] using Matrix2.pauliX_sq
+
+/-- Pauli Y involution is valid in every one-qubit QCI gate context. -/
+theorem pauliYRule_qci_context (before after : List QciSingleQubitGate) :
+    qciCircuitOperator (before ++ [.Y, .Y] ++ after) =
+      qciCircuitOperator (before ++ [.I] ++ after) := by
+  apply qciCircuit_context_rewrite
+  simpa [QciSingleQubitGate.operator] using Matrix2.pauliY_sq
+
+/-- Pauli Z involution is valid in every one-qubit QCI gate context. -/
+theorem pauliZRule_qci_context (before after : List QciSingleQubitGate) :
+    qciCircuitOperator (before ++ [.Z, .Z] ++ after) =
+      qciCircuitOperator (before ++ [.I] ++ after) := by
+  apply qciCircuit_context_rewrite
+  simpa [QciSingleQubitGate.operator] using Matrix2.pauliZ_sq
+
+/-- S followed by Sdg is valid in every one-qubit QCI gate context. -/
+theorem phaseSAdjointInverseRule_qci_context
+    (before after : List QciSingleQubitGate) :
+    qciCircuitOperator (before ++ [.S, .Sdg] ++ after) =
+      qciCircuitOperator (before ++ [.I] ++ after) := by
+  apply qciCircuit_context_rewrite
+  simpa [QciSingleQubitGate.operator] using Matrix2.phaseSdg_mul_phaseS
+
+/-- Sdg followed by S is valid in every one-qubit QCI gate context. -/
+theorem phaseSAdjointInverseRule_qci_context_reverse
+    (before after : List QciSingleQubitGate) :
+    qciCircuitOperator (before ++ [.Sdg, .S] ++ after) =
+      qciCircuitOperator (before ++ [.I] ++ after) := by
+  apply qciCircuit_context_rewrite
+  simpa [QciSingleQubitGate.operator] using Matrix2.phaseS_mul_phaseSdg
+
+/-- S squared equals Z in every one-qubit QCI gate context. -/
+theorem phaseSSquareZRule_qci_context (before after : List QciSingleQubitGate) :
+    qciCircuitOperator (before ++ [.S, .S] ++ after) =
+      qciCircuitOperator (before ++ [.Z] ++ after) := by
+  apply qciCircuit_context_rewrite
+  simpa [QciSingleQubitGate.operator] using Matrix2.phaseS_sq
+
+/-- Hadamard involution is valid in every one-qubit QCI gate context. -/
+theorem hadamardInvolutionRule_qci_context
+    (before after : List QciSingleQubitGate) :
+    qciCircuitOperator (before ++ [.H, .H] ++ after) =
+      qciCircuitOperator (before ++ [.I] ++ after) := by
+  apply qciCircuit_context_rewrite
+  simpa [QciSingleQubitGate.operator] using Matrix2.hadamard_sq
+
 /-- The complete v1 catalog, in stable presentation order. -/
 def ruleDescriptors : List RuleDescriptor :=
   [pauliXRule, pauliYRule, pauliZRule, phaseSAdjointInverseRule,
