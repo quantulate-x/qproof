@@ -19,9 +19,17 @@ complex matrices and proves:
 Stable rewrite identifiers, version 1 descriptors, theorem references, and an explicit catalog are defined in
 QProof/Rules.lean. `QProof/AxiomAudit.lean` prints the axiom dependencies of the public theorem set for review.
 
-This is not a proof of arbitrary circuit equivalence. Multi-qubit composition,
-controlled gates, T/Tdg, arbitrary rotations, measurement, reset, and dynamic
-control remain out of scope.
+An initial arbitrary-width statevector embedding layer is now being developed:
+computational-basis states are functions over `Fin n → Bool`, and a 2×2
+operator is applied at any selected qubit by summing over that bit's two input
+values. The current source includes exact-matrix congruence and embedded
+identity-action lemmas. This foundational extension is pending Lean CI
+verification; it does **not yet** prove composition of embedded gates or
+multi-qubit circuit-context rewrite preservation.
+
+This is not a proof of arbitrary circuit equivalence. Controlled gates,
+T/Tdg, arbitrary rotations, measurement, reset, and dynamic control remain
+out of scope.
 
 ## Toolchain and dependencies
 
