@@ -39,7 +39,7 @@ def hadamardScaled (coefficient : ℂ) : Matrix2 :=
   ⟨coefficient, coefficient, coefficient, -coefficient⟩
 
 /-- The QCI 1.0 Hadamard coefficient 1 / sqrt(2). -/
-def hadamard : Matrix2 :=
+noncomputable def hadamard : Matrix2 :=
   hadamardScaled (↑((Real.sqrt 2)⁻¹) : ℂ)
 
 theorem mul_assoc (a b c : Matrix2) :
@@ -107,8 +107,9 @@ def UpToGlobalPhase (left right : Matrix2) : Prop :=
 theorem exact_operator_equality_implies_global_phase
     {left right : Matrix2} (h : ExactOperatorEq left right) :
     UpToGlobalPhase left right := by
+  cases h
   refine ⟨1, by simp, ?_⟩
-  simpa [Matrix2.scale] using h
+  ext <;> simp [Matrix2.scale]
 
 theorem negative_identity_is_global_phase_equivalent :
     UpToGlobalPhase (Matrix2.scale (-1) Matrix2.identity) Matrix2.identity := by
