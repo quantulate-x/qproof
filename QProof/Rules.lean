@@ -33,25 +33,26 @@ structure RuleDescriptor where
   version : Nat
   equivalence : EquivalenceKind
   theoremRef : String
+  circuitContextTheoremRef : String
   precondition : Prop
 
 def pauliXRule : RuleDescriptor :=
-  ⟨.pauliXInvolution, 1, .exactOperator, "QuantulateX.QProof.pauliXRule_sound", True⟩
+  ⟨.pauliXInvolution, 1, .exactOperator, "QuantulateX.QProof.pauliXRule_sound", "QuantulateX.QProof.pauliXRule_qci_context", True⟩
 
 def pauliYRule : RuleDescriptor :=
-  ⟨.pauliYInvolution, 1, .exactOperator, "QuantulateX.QProof.pauliYRule_sound", True⟩
+  ⟨.pauliYInvolution, 1, .exactOperator, "QuantulateX.QProof.pauliYRule_sound", "QuantulateX.QProof.pauliYRule_qci_context", True⟩
 
 def pauliZRule : RuleDescriptor :=
-  ⟨.pauliZInvolution, 1, .exactOperator, "QuantulateX.QProof.pauliZRule_sound", True⟩
+  ⟨.pauliZInvolution, 1, .exactOperator, "QuantulateX.QProof.pauliZRule_sound", "QuantulateX.QProof.pauliZRule_qci_context", True⟩
 
 def phaseSAdjointInverseRule : RuleDescriptor :=
-  ⟨.phaseSAdjointInverse, 1, .exactOperator, "QuantulateX.QProof.phaseSAdjointInverseRule_sound", True⟩
+  ⟨.phaseSAdjointInverse, 1, .exactOperator, "QuantulateX.QProof.phaseSAdjointInverseRule_sound", "QuantulateX.QProof.phaseSAdjointInverseRule_qci_context_both_orders", True⟩
 
 def phaseSSquareZRule : RuleDescriptor :=
-  ⟨.phaseSSquareZ, 1, .exactOperator, "QuantulateX.QProof.phaseSSquareZRule_sound", True⟩
+  ⟨.phaseSSquareZ, 1, .exactOperator, "QuantulateX.QProof.phaseSSquareZRule_sound", "QuantulateX.QProof.phaseSSquareZRule_qci_context", True⟩
 
 def hadamardInvolutionRule : RuleDescriptor :=
-  ⟨.hadamardInvolution, 1, .exactOperator, "QuantulateX.QProof.hadamardInvolutionRule_sound", True⟩
+  ⟨.hadamardInvolution, 1, .exactOperator, "QuantulateX.QProof.hadamardInvolutionRule_sound", "QuantulateX.QProof.hadamardInvolutionRule_qci_context", True⟩
 
 theorem pauliXRule_sound :
     ExactOperatorEq (Matrix2.mul Matrix2.pauliX Matrix2.pauliX) Matrix2.identity :=
@@ -134,6 +135,17 @@ theorem hadamardInvolutionRule_qci_context
       qciCircuitOperator (before ++ [.I] ++ after) := by
   apply qciCircuit_context_rewrite
   simpa [QciSingleQubitGate.operator] using Matrix2.hadamard_sq
+
+
+/-- Both S/Sdg inverse orders preserve arbitrary one-qubit QCI gate contexts. -/
+theorem phaseSAdjointInverseRule_qci_context_both_orders
+    (before after : List QciSingleQubitGate) :
+    (qciCircuitOperator (before ++ [.S, .Sdg] ++ after) =
+      qciCircuitOperator (before ++ [.I] ++ after)) ∧
+    (qciCircuitOperator (before ++ [.Sdg, .S] ++ after) =
+      qciCircuitOperator (before ++ [.I] ++ after)) :=
+  ⟨phaseSAdjointInverseRule_qci_context before after,
+   phaseSAdjointInverseRule_qci_context_reverse before after⟩
 
 /-- The complete v1 catalog, in stable presentation order. -/
 def ruleDescriptors : List RuleDescriptor :=
