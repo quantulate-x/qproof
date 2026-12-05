@@ -4,7 +4,7 @@ QProof is the formal-semantics and rewrite-proof component of Quantulate-X.
 
 ## Current scope
 
-<badge>Lean CI verified</badge> Build: [run 47321294990](https://github.com/quantulate-x/qproof/actions/runs/47321294990) at commit `29af61e89a171c1be0600d9cb33de2527ebc1fbf`.
+**Lean CI:** [verified at the initial semantic-core commit](https://github.com/quantulate-x/qproof/actions/runs/47321294990). Build: [run 47321294990](https://github.com/quantulate-x/qproof/actions/runs/47321294990) at commit `29af61e89a171c1be0600d9cb33de2527ebc1fbf`.
 
 The initial Lean foundation formalizes exact single-qubit operators as 2×2
 complex matrices and proves:
