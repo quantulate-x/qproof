@@ -265,6 +265,15 @@ def applyEmbedded {n : Nat} (matrix : Matrix2) (qubit : Fin n)
       Matrix2.entry matrix (output qubit) input *
         state (updateQubit output qubit input)
 
+/-- Updating the same qubit twice is equivalent to keeping only the
+last update. -/
+theorem updateQubit_update {n : Nat} (basis : QubitBasis n) (qubit : Fin n)
+    (first second : Bool) :
+    updateQubit (updateQubit basis qubit first) qubit second =
+      updateQubit basis qubit second := by
+  funext index
+  by_cases same : index = qubit <;> simp [updateQubit, same]
+
 /-- Exact equality of local matrices lifts to equality of their embedded
 state-vector transformations at every qubit position. -/
 theorem applyEmbedded_matrix_congr {n : Nat} {left right : Matrix2}
@@ -272,6 +281,17 @@ theorem applyEmbedded_matrix_congr {n : Nat} {left right : Matrix2}
     applyEmbedded left qubit state = applyEmbedded right qubit state := by
   subst right
   rfl
+
+/-- Applying two local operators successively at the same qubit is
+equivalent to applying their ordinary 2×2 matrix product. -/
+theorem applyEmbedded_mul {n : Nat} (left right : Matrix2) (qubit : Fin n)
+    (state : QubitState n) :
+    applyEmbedded left qubit (applyEmbedded right qubit state) =
+      applyEmbedded (Matrix2.mul left right) qubit state := by
+  funext output
+  cases h : output qubit <;>
+    simp [applyEmbedded, Matrix2.entry, Matrix2.mul, h, updateQubit_update] <;>
+    ring
 
 /-- A QCI 1.0 single-qubit gate placed at a concrete register position. -/
 structure QciEmbeddedOperation (n : Nat) where
