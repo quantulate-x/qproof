@@ -132,7 +132,8 @@ pub const RULES_V1: &[RuleDescriptor] = &[
         equivalence: EquivalenceKind::ExactOperator,
         theorem_ref: "Quosep.QProof.pauliXRule_sound",
         circuit_context_theorem_ref: "Quosep.QProof.pauliXRule_qci_embedded_context",
-        controlled_circuit_context_theorem_ref: "Quosep.QProof.pauliXRule_qci_controlled_embedded_context",
+        controlled_circuit_context_theorem_ref:
+            "Quosep.QProof.pauliXRule_qci_controlled_embedded_context",
         precondition: "two adjacent X gates with identical controls on the same target",
         patterns: XX,
     },
@@ -142,7 +143,8 @@ pub const RULES_V1: &[RuleDescriptor] = &[
         equivalence: EquivalenceKind::ExactOperator,
         theorem_ref: "Quosep.QProof.pauliYRule_sound",
         circuit_context_theorem_ref: "Quosep.QProof.pauliYRule_qci_embedded_context",
-        controlled_circuit_context_theorem_ref: "Quosep.QProof.pauliYRule_qci_controlled_embedded_context",
+        controlled_circuit_context_theorem_ref:
+            "Quosep.QProof.pauliYRule_qci_controlled_embedded_context",
         precondition: "two adjacent Y gates with identical controls on the same target",
         patterns: YY,
     },
@@ -152,7 +154,8 @@ pub const RULES_V1: &[RuleDescriptor] = &[
         equivalence: EquivalenceKind::ExactOperator,
         theorem_ref: "Quosep.QProof.pauliZRule_sound",
         circuit_context_theorem_ref: "Quosep.QProof.pauliZRule_qci_embedded_context",
-        controlled_circuit_context_theorem_ref: "Quosep.QProof.pauliZRule_qci_controlled_embedded_context",
+        controlled_circuit_context_theorem_ref:
+            "Quosep.QProof.pauliZRule_qci_controlled_embedded_context",
         precondition: "two adjacent Z gates with identical controls on the same target",
         patterns: ZZ,
     },
@@ -161,9 +164,12 @@ pub const RULES_V1: &[RuleDescriptor] = &[
         version: 1,
         equivalence: EquivalenceKind::ExactOperator,
         theorem_ref: "Quosep.QProof.phaseSAdjointInverseRule_sound",
-        circuit_context_theorem_ref: "Quosep.QProof.phaseSAdjointInverseRule_qci_embedded_context_both_orders",
-        controlled_circuit_context_theorem_ref: "Quosep.QProof.phaseSAdjointInverseRule_qci_controlled_embedded_context_both_orders",
-        precondition: "adjacent S and Sdg gates in either order with identical controls on the same target",
+        circuit_context_theorem_ref:
+            "Quosep.QProof.phaseSAdjointInverseRule_qci_embedded_context_both_orders",
+        controlled_circuit_context_theorem_ref:
+            "Quosep.QProof.phaseSAdjointInverseRule_qci_controlled_embedded_context_both_orders",
+        precondition:
+            "adjacent S and Sdg gates in either order with identical controls on the same target",
         patterns: SS_DG,
     },
     RuleDescriptor {
@@ -172,7 +178,8 @@ pub const RULES_V1: &[RuleDescriptor] = &[
         equivalence: EquivalenceKind::ExactOperator,
         theorem_ref: "Quosep.QProof.phaseSSquareZRule_sound",
         circuit_context_theorem_ref: "Quosep.QProof.phaseSSquareZRule_qci_embedded_context",
-        controlled_circuit_context_theorem_ref: "Quosep.QProof.phaseSSquareZRule_qci_controlled_embedded_context",
+        controlled_circuit_context_theorem_ref:
+            "Quosep.QProof.phaseSSquareZRule_qci_controlled_embedded_context",
         precondition: "two adjacent S gates with identical controls on the same target",
         patterns: SS,
     },
