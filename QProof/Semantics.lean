@@ -283,13 +283,13 @@ noncomputable def applyQciEmbeddedSequence {n : Nat}
   operations.foldl (fun state operation => applyQciEmbeddedGate operation state)
     initial
 
-/-- The same QCI gate at the same register position has the same embedded
-state-vector action, independent of the surrounding register width. -/
-theorem qciEmbeddedGate_matrix_congr {n : Nat}
-    (operation : QciEmbeddedOperation n) (state : QubitState n) :
-    applyQciEmbeddedGate operation state =
-      applyEmbedded operation.gate.operator operation.qubit state := by
-  rfl
+/-- Embedding the identity matrix at any register position leaves the
+entire n-qubit state unchanged. -/
+theorem applyEmbedded_identity {n : Nat} (qubit : Fin n)
+    (state : QubitState n) :
+    applyEmbedded Matrix2.identity qubit state = state := by
+  funext output
+  simp [applyEmbedded, Matrix2.entry, Matrix2.identity, updateQubit]
 
 theorem negative_identity_is_global_phase_equivalent :
     UpToGlobalPhase (Matrix2.scale (-1) Matrix2.identity) Matrix2.identity := by
