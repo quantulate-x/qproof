@@ -120,6 +120,21 @@ theorem exact_operator_equality_implies_global_phase
   refine ⟨1, by simp, ?_⟩
   ext <;> simp [Matrix2.scale]
 
+
+/-- Equality preserved when the same single-qubit operator context is
+composed before and after both sides. This is an algebraic 2×2 context,
+not yet a multi-qubit QCI circuit-context theorem. -/
+def SingleQubitContextEq (left right : Matrix2) : Prop :=
+  ∀ prefix suffix : Matrix2,
+    Matrix2.mul (Matrix2.mul prefix left) suffix =
+      Matrix2.mul (Matrix2.mul prefix right) suffix
+
+theorem exact_operator_equality_implies_single_qubit_context
+    {left right : Matrix2} (h : ExactOperatorEq left right) :
+    SingleQubitContextEq left right := by
+  intro prefix suffix
+  rw [h]
+
 theorem negative_identity_is_global_phase_equivalent :
     UpToGlobalPhase (Matrix2.scale (-1) Matrix2.identity) Matrix2.identity := by
   refine ⟨-1, by simp, ?_⟩
