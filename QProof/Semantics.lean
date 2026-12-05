@@ -9,7 +9,6 @@ structure Matrix2 where
   m01 : ℂ
   m10 : ℂ
   m11 : ℂ
-deriving DecidableEq, Repr
 
 namespace Matrix2
 
@@ -66,19 +65,19 @@ theorem pauliX_sq : mul pauliX pauliX = identity := by
   ext <;> simp [mul, pauliX, identity]
 
 theorem pauliY_sq : mul pauliY pauliY = identity := by
-  ext <;> simp [mul, pauliY, identity, Complex.I_sq]
+  ext <;> simp [mul, pauliY, identity]
 
 theorem pauliZ_sq : mul pauliZ pauliZ = identity := by
   ext <;> simp [mul, pauliZ, identity]
 
 theorem phaseS_mul_phaseSdg : mul phaseS phaseSdg = identity := by
-  ext <;> simp [mul, phaseS, phaseSdg, identity, Complex.I_sq]
+  ext <;> simp [mul, phaseS, phaseSdg, identity]
 
 theorem phaseSdg_mul_phaseS : mul phaseSdg phaseS = identity := by
-  ext <;> simp [mul, phaseS, phaseSdg, identity, Complex.I_sq]
+  ext <;> simp [mul, phaseS, phaseSdg, identity]
 
 theorem phaseS_sq : mul phaseS phaseS = pauliZ := by
-  ext <;> simp [mul, phaseS, pauliZ, Complex.I_sq]
+  ext <;> simp [mul, phaseS, pauliZ]
 
 theorem hadamardScaled_mul_self (coefficient : ℂ) :
     mul (hadamardScaled coefficient) (hadamardScaled coefficient) =
