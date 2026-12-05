@@ -182,7 +182,8 @@ pub const RULES_V1: &[RuleDescriptor] = &[
         equivalence: EquivalenceKind::ExactOperator,
         theorem_ref: "Quosep.QProof.hadamardInvolutionRule_sound",
         circuit_context_theorem_ref: "Quosep.QProof.hadamardInvolutionRule_qci_embedded_context",
-        controlled_circuit_context_theorem_ref: "Quosep.QProof.hadamardInvolutionRule_qci_controlled_embedded_context",
+        controlled_circuit_context_theorem_ref:
+            "Quosep.QProof.hadamardInvolutionRule_qci_controlled_embedded_context",
         precondition: "two adjacent H gates with identical controls on the same target",
         patterns: HH,
     },
