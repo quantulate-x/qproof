@@ -17,3 +17,11 @@ The CI action additionally enforces the project's allowed axiom set.
 #print axioms QuantulateX.QProof.exact_operator_equality_implies_single_qubit_context
 #print axioms QuantulateX.QProof.negative_identity_is_global_phase_equivalent
 #print axioms QuantulateX.QProof.negative_identity_is_not_exactly_equal
+
+#print axioms QuantulateX.QProof.pauliXRule_qci_context
+#print axioms QuantulateX.QProof.pauliYRule_qci_context
+#print axioms QuantulateX.QProof.pauliZRule_qci_context
+#print axioms QuantulateX.QProof.phaseSAdjointInverseRule_qci_context
+#print axioms QuantulateX.QProof.phaseSAdjointInverseRule_qci_context_reverse
+#print axioms QuantulateX.QProof.phaseSSquareZRule_qci_context
+#print axioms QuantulateX.QProof.hadamardInvolutionRule_qci_context
