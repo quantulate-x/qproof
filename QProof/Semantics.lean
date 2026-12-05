@@ -238,6 +238,15 @@ theorem updateQubit_other {n : Nat} (basis : QubitBasis n)
     updateQubit basis qubit value index = basis index := by
   simp [updateQubit, different]
 
+/-- Replacing a basis bit by its current value leaves the basis unchanged. -/
+theorem updateQubit_self {n : Nat} (basis : QubitBasis n) (qubit : Fin n) :
+    updateQubit basis qubit (basis qubit) = basis := by
+  funext index
+  by_cases same : index = qubit
+  · subst index
+    simp [updateQubit]
+  · simp [updateQubit, same]
+
 /-- Read a 2×2 matrix entry using Boolean row/column indices. -/
 def Matrix2.entry (matrix : Matrix2) (row column : Bool) : ℂ :=
   match row, column with
@@ -318,7 +327,8 @@ theorem applyEmbedded_identity {n : Nat} (qubit : Fin n)
     applyEmbedded Matrix2.identity qubit state = state := by
   funext output
   cases h : output qubit <;>
-    simp [applyEmbedded, Matrix2.entry, Matrix2.identity, updateQubit, h]
+    simp [applyEmbedded, Matrix2.entry, Matrix2.identity, h] <;>
+    rw [← h, updateQubit_self]
 
 theorem negative_identity_is_global_phase_equivalent :
     UpToGlobalPhase (Matrix2.scale (-1) Matrix2.identity) Matrix2.identity := by
