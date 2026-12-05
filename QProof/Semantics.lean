@@ -135,6 +135,86 @@ theorem exact_operator_equality_implies_single_qubit_context
   intro leftContext rightContext
   rw [h]
 
+
+/-- Composes a single-qubit operation sequence in QCI array order.
+Each later operation multiplies the accumulated operator from the left. -/
+def circuitOperator (operations : List Matrix2) : Matrix2 :=
+  operations.foldr (fun operation accumulated => Matrix2.mul accumulated operation)
+    Matrix2.identity
+
+theorem circuitOperator_append (left right : List Matrix2) :
+    circuitOperator (left ++ right) =
+      Matrix2.mul (circuitOperator right) (circuitOperator left) := by
+  induction left with
+  | nil =>
+      simp [circuitOperator, Matrix2.mul_identity]
+  | cons head tail ih =>
+      change Matrix2.mul (circuitOperator (tail ++ right)) head =
+        Matrix2.mul (circuitOperator right) (Matrix2.mul (circuitOperator tail) head)
+      rw [ih, Matrix2.mul_assoc]
+
+/-- Splits a circuit sequence into before, middle, and after contexts. -/
+theorem circuitOperator_context
+    (before middle after : List Matrix2) :
+    circuitOperator (before ++ middle ++ after) =
+      Matrix2.mul (circuitOperator after)
+        (Matrix2.mul (circuitOperator middle) (circuitOperator before)) := by
+  rw [circuitOperator_append, circuitOperator_append]
+
+/-- Replacing an adjacent pair by an exactly equal product preserves every
+single-qubit circuit context. -/
+def CircuitContextEq (left right replacement : Matrix2) : Prop :=
+  ∀ before after : List Matrix2,
+    circuitOperator (before ++ [left, right] ++ after) =
+      circuitOperator (before ++ [replacement] ++ after)
+
+theorem exact_pair_rewrite_implies_circuit_context
+    {left right replacement : Matrix2}
+    (h : Matrix2.mul right left = replacement) :
+    CircuitContextEq left right replacement := by
+  intro before after
+  rw [circuitOperator_context, circuitOperator_context]
+  have hpair : circuitOperator [left, right] = replacement := by
+    simp [circuitOperator, Matrix2.identity_mul, h]
+  have hreplacement : circuitOperator [replacement] = replacement := by
+    simp [circuitOperator, Matrix2.identity_mul]
+  rw [hpair, hreplacement]
+
+/-- The one-qubit gate subset whose QCI matrix mapping is formalized in v1. -/
+inductive QciSingleQubitGate
+  | I
+  | X
+  | Y
+  | Z
+  | H
+  | S
+  | Sdg
+  deriving DecidableEq, Repr
+
+def QciSingleQubitGate.operator : QciSingleQubitGate → Matrix2
+  | .I => Matrix2.identity
+  | .X => Matrix2.pauliX
+  | .Y => Matrix2.pauliY
+  | .Z => Matrix2.pauliZ
+  | .H => Matrix2.hadamard
+  | .S => Matrix2.phaseS
+  | .Sdg => Matrix2.phaseSdg
+
+/-- Total operator for a QCI single-qubit gate sequence in array order. -/
+def qciCircuitOperator (operations : List QciSingleQubitGate) : Matrix2 :=
+  circuitOperator (operations.map QciSingleQubitGate.operator)
+
+theorem qciCircuit_context_rewrite
+    {left right replacement : QciSingleQubitGate}
+    (h : Matrix2.mul right.operator left.operator = replacement.operator)
+    (before after : List QciSingleQubitGate) :
+    qciCircuitOperator (before ++ [left, right] ++ after) =
+      qciCircuitOperator (before ++ [replacement] ++ after) := by
+  simpa [qciCircuitOperator, List.map_append] using
+    exact_pair_rewrite_implies_circuit_context h
+      (before.map QciSingleQubitGate.operator)
+      (after.map QciSingleQubitGate.operator)
+
 theorem negative_identity_is_global_phase_equivalent :
     UpToGlobalPhase (Matrix2.scale (-1) Matrix2.identity) Matrix2.identity := by
   refine ⟨-1, by simp, ?_⟩
