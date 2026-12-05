@@ -1,7 +1,7 @@
 import Mathlib.Basic.Complex.Basic
 import Mathlib.Tactic
 
-namespace QuantulateX.QProof
+namespace Quosep.QProof
 
 /-- A concrete 2×2 matrix over the complex numbers. -/
 structure Matrix2 where
@@ -514,4 +514,4 @@ theorem negative_identity_is_not_exactly_equal :
     simpa [Matrix2.scale, Matrix2.identity] using h00
   exact (by norm_num : (-1 : ℂ) ≠ 1) impossible
 
-end QuantulateX.QProof
+end Quosep.QProof
