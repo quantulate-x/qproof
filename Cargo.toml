@@ -1,0 +1,9 @@
+[package]
+name = "quantulate-x-qproof-catalog"
+version = "0.1.0"
+edition = "2021"
+description = "Versioned Rust catalog of Lean-checked Quantulate-X QProof rules"
+license = "Apache-2.0"
+
+[lib]
+path = "src/lib.rs"
