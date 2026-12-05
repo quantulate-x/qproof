@@ -14,7 +14,7 @@ The initial Lean foundation formalizes exact single-qubit operators as 2×2 comp
 - Hadamard squared is identity using the QCI 1.0 normalization coefficient.
 - Exact matrix equality is distinct from equality up to a unit-modulus global phase; negative identity is a concrete counterexample to the converse.
 
-Stable rewrite identifiers, version 1 descriptors, theorem references, and an explicit catalog are defined in `QProof/Rules.lean`. Each rule descriptor now exposes both an uncontrolled embedded-context theorem reference and a controlled-context theorem reference.
+Stable rewrite identifiers, version 1 descriptors, theorem references, and the Lean-side catalog are defined in `QProof/Rules.lean`. The repository also exports a runtime-free Rust crate, `quantulate-x-qproof-catalog`, which provides the canonical stable IDs, ordered gate patterns, replacements, theorem references, preconditions, and equivalence kinds to QOpt and QShrink. The crate has no Lean/Mathlib runtime dependency; CI checks that each exported theorem name exists in the Lean source, while the separate Lean job kernel-checks the proof declarations and axiom audit.
 
 ## Arbitrary-width semantics
 
@@ -41,6 +41,8 @@ This is not a proof of arbitrary circuit equivalence. T/Tdg, arbitrary-angle rot
 ```sh
 lake exe cache get
 lake build
+cargo fmt --all -- --check
+cargo test --all-targets
 ```
 
 The Lean kernel checks the proof terms produced by tactics. Do not use sorry, admit, new axioms, or unchecked native evaluation as proof substitutes.
