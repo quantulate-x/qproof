@@ -4,7 +4,7 @@ QProof is the formal-semantics and rewrite-proof component of Quantulate-X.
 
 ## Current scope
 
-**Lean CI:** The initial corrected build and axiom audit passed in [run 47460865442](https://github.com/quantulate-x/qproof/actions/runs/47460865442). The QCI single-qubit circuit-context extension then passed a full Lean build and explicit axiom audit in [run 47461773458](https://github.com/quantulate-x/qproof/actions/runs/47461773458): Lake compiled 6,378 jobs, and the audit inspected 228 declarations under the `QProof` module prefix. Only `propext`, `Classical.choice`, and `Quot.sound` were accepted.
+**Lean CI:** The initial single-qubit circuit-context extension passed in [run 47461773458](https://github.com/quantulate-x/qproof/actions/runs/47461773458). The arbitrary-width embedding foundation and its sequence-context lifting lemmas then passed Lean build and explicit axiom audit in [run 47476066137](https://github.com/quantulate-x/qproof/actions/runs/47476066137): Lake compiled 6,378 jobs, and the audit inspected 280 declarations under the `QProof` module prefix. Only `propext`, `Classical.choice`, and `Quot.sound` were accepted.
 
 The initial Lean foundation formalizes exact single-qubit operators as 2×2
 complex matrices and proves:
@@ -19,13 +19,16 @@ complex matrices and proves:
 Stable rewrite identifiers, version 1 descriptors, theorem references, and an explicit catalog are defined in
 QProof/Rules.lean. `QProof/AxiomAudit.lean` prints the axiom dependencies of the public theorem set for review.
 
-An initial arbitrary-width statevector embedding layer is now being developed:
+The arbitrary-width statevector foundation is now Lean-verified:
 computational-basis states are functions over `Fin n → Bool`, and a 2×2
 operator is applied at any selected qubit by summing over that bit's two input
-values. The current source includes exact-matrix congruence and embedded
-identity-action lemmas. This foundational extension is pending Lean CI
-verification; it does **not yet** prove composition of embedded gates or
-multi-qubit circuit-context rewrite preservation.
+values. Verified lemmas cover exact-matrix congruence, the embedded identity
+action, execution of concatenated operation lists, and lifting a
+state-preserving adjacent-pair action through arbitrary preceding/following
+embedded gate sequences. The last theorem is conditional on the local pair
+action; the embedded-operator composition law that discharges this condition
+is still future work. Therefore QProof does **not yet** expose verified
+multi-qubit instances of the v1 rewrite rules.
 
 This is not a proof of arbitrary circuit equivalence. Controlled gates,
 T/Tdg, arbitrary rotations, measurement, reset, and dynamic control remain
