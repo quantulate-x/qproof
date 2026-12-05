@@ -4,6 +4,8 @@ QProof is the formal-semantics and rewrite-proof component of Quantulate-X.
 
 ## Current scope
 
+<badge>Lean CI verified</badge> Build: [run 47321294990](https://github.com/quantulate-x/qproof/actions/runs/47321294990) at commit `29af61e89a171c1be0600d9cb33de2527ebc1fbf`.
+
 The initial Lean foundation formalizes exact single-qubit operators as 2×2
 complex matrices and proves:
 
@@ -14,8 +16,8 @@ complex matrices and proves:
 - Exact matrix equality is distinct from equality up to a unit-modulus global
   phase; negative identity is a concrete counterexample to the converse.
 
-Stable rewrite identifiers and version 1 descriptors are defined in
-QProof/Rules.lean.
+Stable rewrite identifiers, version 1 descriptors, theorem references, and an explicit catalog are defined in
+QProof/Rules.lean. `QProof/AxiomAudit.lean` prints the axiom dependencies of the public theorem set for review.
 
 This is not a proof of arbitrary circuit equivalence. Multi-qubit composition,
 controlled gates, T/Tdg, arbitrary rotations, measurement, reset, and dynamic
