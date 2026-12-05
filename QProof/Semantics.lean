@@ -215,6 +215,82 @@ theorem qciCircuit_context_rewrite
       (before.map QciSingleQubitGate.operator)
       (after.map QciSingleQubitGate.operator)
 
+/-- A computational-basis assignment for an n-qubit register. -/
+abbrev QubitBasis (n : Nat) := Fin n → Bool
+
+/-- A pure n-qubit state in the computational basis. -/
+abbrev QubitState (n : Nat) := QubitBasis n → ℂ
+
+/-- Change exactly one bit of a computational-basis assignment. -/
+def updateQubit {n : Nat} (basis : QubitBasis n) (qubit : Fin n)
+    (value : Bool) : QubitBasis n :=
+  fun index => if index = qubit then value else basis index
+
+@[simp]
+theorem updateQubit_same {n : Nat} (basis : QubitBasis n)
+    (qubit : Fin n) (value : Bool) :
+    updateQubit basis qubit value qubit = value := by
+  simp [updateQubit]
+
+@[simp]
+theorem updateQubit_other {n : Nat} (basis : QubitBasis n)
+    (qubit index : Fin n) (different : index ≠ qubit) (value : Bool) :
+    updateQubit basis qubit value index = basis index := by
+  simp [updateQubit, different]
+
+/-- Read a 2×2 matrix entry using Boolean row/column indices. -/
+def Matrix2.entry (matrix : Matrix2) (row column : Bool) : ℂ :=
+  match row, column with
+  | false, false => matrix.m00
+  | false, true => matrix.m01
+  | true, false => matrix.m10
+  | true, true => matrix.m11
+
+/-- Apply a single-qubit operator at an arbitrary register position.
+The output amplitude is the sum over the two possible input values of
+the selected qubit; every other basis bit is unchanged. -/
+def applyEmbedded {n : Nat} (matrix : Matrix2) (qubit : Fin n)
+    (state : QubitState n) : QubitState n :=
+  fun output =>
+    ∑ input : Bool,
+      Matrix2.entry matrix (output qubit) input *
+        state (updateQubit output qubit input)
+
+/-- Exact equality of local matrices lifts to equality of their embedded
+state-vector transformations at every qubit position. -/
+theorem applyEmbedded_matrix_congr {n : Nat} {left right : Matrix2}
+    (same : left = right) (qubit : Fin n) (state : QubitState n) :
+    applyEmbedded left qubit state = applyEmbedded right qubit state := by
+  subst right
+  rfl
+
+/-- A QCI 1.0 single-qubit gate placed at a concrete register position. -/
+structure QciEmbeddedOperation (n : Nat) where
+  qubit : Fin n
+  gate : QciSingleQubitGate
+  deriving DecidableEq, Repr
+
+/-- Apply one embedded QCI gate to an n-qubit state. -/
+noncomputable def applyQciEmbeddedGate {n : Nat}
+    (operation : QciEmbeddedOperation n) (state : QubitState n) :
+    QubitState n :=
+  applyEmbedded operation.gate.operator operation.qubit state
+
+/-- Apply embedded QCI gates in source-array order. -/
+noncomputable def applyQciEmbeddedSequence {n : Nat}
+    (operations : List (QciEmbeddedOperation n)) (initial : QubitState n) :
+    QubitState n :=
+  operations.foldl (fun state operation => applyQciEmbeddedGate operation state)
+    initial
+
+/-- The same QCI gate at the same register position has the same embedded
+state-vector action, independent of the surrounding register width. -/
+theorem qciEmbeddedGate_matrix_congr {n : Nat}
+    (operation : QciEmbeddedOperation n) (state : QubitState n) :
+    applyQciEmbeddedGate operation state =
+      applyEmbedded operation.gate.operator operation.qubit state := by
+  rfl
+
 theorem negative_identity_is_global_phase_equivalent :
     UpToGlobalPhase (Matrix2.scale (-1) Matrix2.identity) Matrix2.identity := by
   refine ⟨-1, by simp, ?_⟩
