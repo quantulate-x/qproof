@@ -191,7 +191,7 @@ inductive QciSingleQubitGate
   | Sdg
   deriving DecidableEq, Repr
 
-def QciSingleQubitGate.operator : QciSingleQubitGate → Matrix2
+noncomputable def QciSingleQubitGate.operator : QciSingleQubitGate → Matrix2
   | .I => Matrix2.identity
   | .X => Matrix2.pauliX
   | .Y => Matrix2.pauliY
@@ -201,7 +201,7 @@ def QciSingleQubitGate.operator : QciSingleQubitGate → Matrix2
   | .Sdg => Matrix2.phaseSdg
 
 /-- Total operator for a QCI single-qubit gate sequence in array order. -/
-def qciCircuitOperator (operations : List QciSingleQubitGate) : Matrix2 :=
+noncomputable def qciCircuitOperator (operations : List QciSingleQubitGate) : Matrix2 :=
   circuitOperator (operations.map QciSingleQubitGate.operator)
 
 theorem qciCircuit_context_rewrite
