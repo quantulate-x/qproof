@@ -4,7 +4,7 @@ QProof is the formal-semantics and rewrite-proof component of Quantulate-X.
 
 ## Current scope
 
-**Lean CI:** Initial workflow runs reported success without compiling any targets. The default library target has since been configured. The first real build exposed noncomputable derivation and proof issues; the current corrected build is pending in [run 47459233690](https://github.com/quantulate-x/qproof/actions/runs/47459233690) at commit `5d24d25ac31b8e2085b6f05b5cbc379231cdad65`. No successful real compilation is claimed yet.
+**Lean CI:** Initial workflow runs reported success without compiling any targets. The default library target has since been configured. The first real build exposed noncomputable derivation and proof issues; the current corrected build is pending in [run 47459520974](https://github.com/quantulate-x/qproof/actions/runs/47459520974) at commit `35fd9e0f4a5a422095869d36747a258ebeb735e3`. No successful real compilation is claimed yet.
 
 The initial Lean foundation formalizes exact single-qubit operators as 2×2
 complex matrices and proves:
