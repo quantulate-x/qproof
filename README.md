@@ -19,16 +19,22 @@ complex matrices and proves:
 Stable rewrite identifiers, version 1 descriptors, theorem references, and an explicit catalog are defined in
 QProof/Rules.lean. `QProof/AxiomAudit.lean` prints the axiom dependencies of the public theorem set for review.
 
-The arbitrary-width statevector foundation is now Lean-verified:
+The arbitrary-width statevector foundation and v1 context proofs are now
+Lean-verified in [run 47476612215](https://github.com/quantulate-x/qproof/actions/runs/47476612215):
 computational-basis states are functions over `Fin n → Bool`, and a 2×2
 operator is applied at any selected qubit by summing over that bit's two input
 values. Verified lemmas cover exact-matrix congruence, the embedded identity
-action, execution of concatenated operation lists, and lifting a
-state-preserving adjacent-pair action through arbitrary preceding/following
-embedded gate sequences. The last theorem is conditional on the local pair
-action; the embedded-operator composition law that discharges this condition
-is still future work. Therefore QProof does **not yet** expose verified
-multi-qubit instances of the v1 rewrite rules.
+action, embedded-operator composition, sequence concatenation, and lifting
+each v1 adjacent-pair rewrite through arbitrary preceding/following sequences
+of embedded single-qubit gates. All six v1 rule descriptors now reference
+arbitrary-width context theorems, including both S/Sdg orders. The build
+compiled 6,378 Lake jobs; the axiom audit inspected 289 declarations and
+allowed only `propext`, `Classical.choice`, and `Quot.sound`.
+
+This does **not** formalize multi-qubit gate operators or controlled-gate
+semantics. The verified context subset is arbitrary-width, but every operation
+in the context must still be one uncontrolled, parameter-free single-qubit
+gate from I/X/Y/Z/H/S/Sdg.
 
 This is not a proof of arbitrary circuit equivalence. Controlled gates,
 T/Tdg, arbitrary rotations, measurement, reset, and dynamic control remain
