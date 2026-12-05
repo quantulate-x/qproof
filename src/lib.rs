@@ -256,7 +256,7 @@ mod tests {
         for (qci_gate, symbol, lean_constructor, operator) in supported {
             assert_eq!(qci_gate_symbol(qci_gate), Some(symbol));
             assert!(
-                LEAN_SEMANTICS.contains(&format!("  | {lean_constructor}\\n")),
+                LEAN_SEMANTICS.contains(&format!("  | {lean_constructor}\n")),
                 "Lean gate constructor missing: {lean_constructor}"
             );
             assert!(
