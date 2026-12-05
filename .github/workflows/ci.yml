@@ -3,7 +3,19 @@ name: Lean CI
 on:
   push:
     branches: [main]
+    paths:
+      - "**/*.lean"
+      - "lakefile.lean"
+      - "lake-manifest.json"
+      - "lean-toolchain"
+      - ".github/workflows/ci.yml"
   pull_request:
+    paths:
+      - "**/*.lean"
+      - "lakefile.lean"
+      - "lake-manifest.json"
+      - "lean-toolchain"
+      - ".github/workflows/ci.yml"
   workflow_dispatch:
 
 permissions:
