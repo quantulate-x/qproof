@@ -1,12 +1,12 @@
 [package]
-name = "quantulate-x-qproof-catalog"
+name = "quosep-qproof-catalog"
 version = "0.1.0"
 edition = "2021"
-description = "Versioned Rust catalog of Lean-checked Quantulate-X QProof rules"
+description = "Versioned Rust catalog of Lean-checked Quosep QProof rules"
 license = "Apache-2.0"
 
 [lib]
 path = "src/lib.rs"
 
 [dev-dependencies]
-quantulate-x-qci = { git = "https://github.com/quantulate-x/qci", rev = "b2e271783bd74fdbdab45001892e1e78ffbc14de", default-features = false }
+quosep-qci = { git = "https://github.com/quosep/qci", rev = "b2e271783bd74fdbdab45001892e1e78ffbc14de", default-features = false }
