@@ -293,6 +293,136 @@ theorem applyEmbedded_mul {n : Nat} (left right : Matrix2) (qubit : Fin n)
     simp [applyEmbedded, Matrix2.entry, Matrix2.mul, h, updateQubit_update] <;>
     ring
 
+/-- A QCI control predicate: the indexed qubit must have the requested
+computational-basis value. -/
+abbrev QciControl (n : Nat) := Fin n × Bool
+
+/-- All control predicates must match the computational-basis assignment. -/
+def controlsMatch {n : Nat} (controls : List (QciControl n))
+    (basis : QubitBasis n) : Prop :=
+  ∀ control, control ∈ controls → basis control.1 = control.2
+
+/-- Changing the target bit cannot change a disjoint set of control predicates. -/
+theorem controlsMatch_updateQubit {n : Nat}
+    (controls : List (QciControl n)) (basis : QubitBasis n)
+    (target : Fin n) (value : Bool)
+    (disjoint : ∀ control, control ∈ controls → control.1 ≠ target) :
+    controlsMatch controls (updateQubit basis target value) ↔
+      controlsMatch controls basis := by
+  constructor <;> intro matches control member
+  · have different := disjoint control member
+    simpa [updateQubit, different] using matches control member
+  · have different := disjoint control member
+    simpa [updateQubit, different] using matches control member
+
+/-- Apply a single-qubit matrix only when every positive/negative QCI
+control predicate matches. Otherwise the operation is identity. -/
+def applyControlledEmbedded {n : Nat} (matrix : Matrix2) (target : Fin n)
+    (controls : List (QciControl n)) (state : QubitState n) : QubitState n :=
+  fun output =>
+    if controlsMatch controls output then
+      ∑ input : Bool,
+        Matrix2.entry matrix (output target) input *
+          state (updateQubit output target input)
+    else
+      state output
+
+/-- An empty control list is exactly the ordinary local operator embedding. -/
+theorem applyControlledEmbedded_nil {n : Nat} (matrix : Matrix2)
+    (target : Fin n) (state : QubitState n) :
+    applyControlledEmbedded matrix target [] state =
+      applyEmbedded matrix target state := by
+  funext output
+  simp [applyControlledEmbedded, controlsMatch, applyEmbedded]
+
+/-- Two controlled local operators with identical, target-disjoint controls
+compose by multiplying their ordinary 2×2 matrices. This includes negative
+controls because each predicate stores its required Boolean value. -/
+theorem applyControlledEmbedded_mul {n : Nat}
+    (left right : Matrix2) (target : Fin n)
+    (controls : List (QciControl n)) (state : QubitState n)
+    (disjoint : ∀ control, control ∈ controls → control.1 ≠ target) :
+    applyControlledEmbedded left target controls
+        (applyControlledEmbedded right target controls state) =
+      applyControlledEmbedded (Matrix2.mul left right) target controls state := by
+  funext output
+  by_cases active : controlsMatch controls output
+  · have activeAfter : ∀ input : Bool,
+        controlsMatch controls (updateQubit output target input) := by
+      intro input
+      exact (controlsMatch_updateQubit controls output target input disjoint).2 active
+    simpa [applyControlledEmbedded, applyEmbedded, active, activeAfter,
+      updateQubit_update] using
+      congrFun (applyEmbedded_mul left right target state) output
+  · simp [applyControlledEmbedded, active]
+
+/-- A circuit operation consisting of a one-qubit gate and QCI control
+predicates. The target and controls are distinct for validated QCI input. -/
+structure QciControlledOperation (n : Nat) where
+  qubit : Fin n
+  gate : QciSingleQubitGate
+  controls : List (QciControl n)
+  deriving DecidableEq, Repr
+
+/-- Apply one controlled or uncontrolled QCI single-qubit operation. -/
+noncomputable def applyQciControlledGate {n : Nat}
+    (operation : QciControlledOperation n) (state : QubitState n) :
+    QubitState n :=
+  applyControlledEmbedded operation.gate.operator operation.qubit
+    operation.controls state
+
+/-- Execute controlled and uncontrolled single-qubit operations in array order. -/
+noncomputable def applyQciControlledSequence {n : Nat}
+    (operations : List (QciControlledOperation n)) (initial : QubitState n) :
+    QubitState n :=
+  operations.foldl (fun state operation => applyQciControlledGate operation state)
+    initial
+
+/-- Controlled sequence concatenation follows QCI operation-array order. -/
+theorem applyQciControlledSequence_append {n : Nat}
+    (before after : List (QciControlledOperation n)) (initial : QubitState n) :
+    applyQciControlledSequence (before ++ after) initial =
+      applyQciControlledSequence after (applyQciControlledSequence before initial) := by
+  simp [applyQciControlledSequence, List.foldl_append]
+
+/-- A locally state-preserving controlled adjacent-pair rewrite remains valid
+under arbitrary preceding/following controlled or uncontrolled gate sequences. -/
+theorem applyQciControlledSequence_context_rewrite {n : Nat}
+    {left right replacement : QciControlledOperation n}
+    (pairPreserved : ∀ state : QubitState n,
+      applyQciControlledGate right (applyQciControlledGate left state) =
+        applyQciControlledGate replacement state)
+    (before after : List (QciControlledOperation n)) (initial : QubitState n) :
+    applyQciControlledSequence (before ++ [left, right] ++ after) initial =
+      applyQciControlledSequence (before ++ [replacement] ++ after) initial := by
+  rw [applyQciControlledSequence_append (before ++ [left, right]) after initial]
+  rw [applyQciControlledSequence_append (before ++ [replacement]) after initial]
+  apply congrArg (applyQciControlledSequence after)
+  rw [applyQciControlledSequence_append before [left, right] initial]
+  rw [applyQciControlledSequence_append before [replacement] initial]
+  simpa [applyQciControlledSequence] using
+    pairPreserved (applyQciControlledSequence before initial)
+
+/-- An exact gate-pair identity lifts to arbitrary-width contexts with the
+same target and the same target-disjoint positive/negative control predicates. -/
+theorem qciControlledPair_context_rewrite {n : Nat}
+    (qubit : Fin n) (controls : List (QciControl n))
+    (left right replacement : QciSingleQubitGate)
+    (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
+    (product : Matrix2.mul right.operator left.operator = replacement.operator)
+    (before after : List (QciControlledOperation n)) (initial : QubitState n) :
+    applyQciControlledSequence
+      (before ++ [⟨qubit, left, controls⟩, ⟨qubit, right, controls⟩] ++ after) initial =
+    applyQciControlledSequence
+      (before ++ [⟨qubit, replacement, controls⟩] ++ after) initial := by
+  apply applyQciControlledSequence_context_rewrite
+  intro state
+  change applyControlledEmbedded right.operator qubit controls
+      (applyControlledEmbedded left.operator qubit controls state) =
+    applyControlledEmbedded replacement.operator qubit controls state
+  rw [applyControlledEmbedded_mul, product]
+  exact disjoint
+
 /-- A QCI 1.0 single-qubit gate placed at a concrete register position. -/
 structure QciEmbeddedOperation (n : Nat) where
   qubit : Fin n
