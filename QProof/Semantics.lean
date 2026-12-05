@@ -303,15 +303,13 @@ theorem applyEmbeddedSequence_context_rewrite {n : Nat}
     (before after : List (QciEmbeddedOperation n)) (initial : QubitState n) :
     applyQciEmbeddedSequence (before ++ [left, right] ++ after) initial =
       applyQciEmbeddedSequence (before ++ [replacement] ++ after) initial := by
-  rw [← List.append_assoc, applyEmbeddedSequence_append,
-    applyEmbeddedSequence_append]
-  change applyQciEmbeddedSequence after
-      (applyQciEmbeddedGate right
-        (applyQciEmbeddedGate left (applyQciEmbeddedSequence before initial))) =
-    applyQciEmbeddedSequence after
-      (applyQciEmbeddedGate replacement (applyQciEmbeddedSequence before initial))
-  exact congrArg (applyQciEmbeddedSequence after)
-    (pairPreserved (applyQciEmbeddedSequence before initial))
+  rw [applyEmbeddedSequence_append (before ++ [left, right]) after initial]
+  rw [applyEmbeddedSequence_append (before ++ [replacement]) after initial]
+  apply congrArg (applyQciEmbeddedSequence after)
+  rw [applyEmbeddedSequence_append before [left, right] initial]
+  rw [applyEmbeddedSequence_append before [replacement] initial]
+  simpa [applyQciEmbeddedSequence] using
+    pairPreserved (applyQciEmbeddedSequence before initial)
 
 /-- Embedding the identity matrix at any register position leaves the
 entire n-qubit state unchanged. -/
