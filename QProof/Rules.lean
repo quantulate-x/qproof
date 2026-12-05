@@ -34,25 +34,26 @@ structure RuleDescriptor where
   equivalence : EquivalenceKind
   theoremRef : String
   circuitContextTheoremRef : String
+  controlledCircuitContextTheoremRef : String
   precondition : Prop
 
 def pauliXRule : RuleDescriptor :=
-  ⟨.pauliXInvolution, 1, .exactOperator, "QuantulateX.QProof.pauliXRule_sound", "QuantulateX.QProof.pauliXRule_qci_embedded_context", True⟩
+  ⟨.pauliXInvolution, 1, .exactOperator, "QuantulateX.QProof.pauliXRule_sound", "QuantulateX.QProof.pauliXRule_qci_embedded_context", "QuantulateX.QProof.pauliXRule_qci_controlled_embedded_context", True⟩
 
 def pauliYRule : RuleDescriptor :=
-  ⟨.pauliYInvolution, 1, .exactOperator, "QuantulateX.QProof.pauliYRule_sound", "QuantulateX.QProof.pauliYRule_qci_embedded_context", True⟩
+  ⟨.pauliYInvolution, 1, .exactOperator, "QuantulateX.QProof.pauliYRule_sound", "QuantulateX.QProof.pauliYRule_qci_embedded_context", "QuantulateX.QProof.pauliYRule_qci_controlled_embedded_context", True⟩
 
 def pauliZRule : RuleDescriptor :=
-  ⟨.pauliZInvolution, 1, .exactOperator, "QuantulateX.QProof.pauliZRule_sound", "QuantulateX.QProof.pauliZRule_qci_embedded_context", True⟩
+  ⟨.pauliZInvolution, 1, .exactOperator, "QuantulateX.QProof.pauliZRule_sound", "QuantulateX.QProof.pauliZRule_qci_embedded_context", "QuantulateX.QProof.pauliZRule_qci_controlled_embedded_context", True⟩
 
 def phaseSAdjointInverseRule : RuleDescriptor :=
-  ⟨.phaseSAdjointInverse, 1, .exactOperator, "QuantulateX.QProof.phaseSAdjointInverseRule_sound", "QuantulateX.QProof.phaseSAdjointInverseRule_qci_embedded_context_both_orders", True⟩
+  ⟨.phaseSAdjointInverse, 1, .exactOperator, "QuantulateX.QProof.phaseSAdjointInverseRule_sound", "QuantulateX.QProof.phaseSAdjointInverseRule_qci_embedded_context_both_orders", "QuantulateX.QProof.phaseSAdjointInverseRule_qci_controlled_embedded_context_both_orders", True⟩
 
 def phaseSSquareZRule : RuleDescriptor :=
-  ⟨.phaseSSquareZ, 1, .exactOperator, "QuantulateX.QProof.phaseSSquareZRule_sound", "QuantulateX.QProof.phaseSSquareZRule_qci_embedded_context", True⟩
+  ⟨.phaseSSquareZ, 1, .exactOperator, "QuantulateX.QProof.phaseSSquareZRule_sound", "QuantulateX.QProof.phaseSSquareZRule_qci_embedded_context", "QuantulateX.QProof.phaseSSquareZRule_qci_controlled_embedded_context", True⟩
 
 def hadamardInvolutionRule : RuleDescriptor :=
-  ⟨.hadamardInvolution, 1, .exactOperator, "QuantulateX.QProof.hadamardInvolutionRule_sound", "QuantulateX.QProof.hadamardInvolutionRule_qci_embedded_context", True⟩
+  ⟨.hadamardInvolution, 1, .exactOperator, "QuantulateX.QProof.hadamardInvolutionRule_sound", "QuantulateX.QProof.hadamardInvolutionRule_qci_embedded_context", "QuantulateX.QProof.hadamardInvolutionRule_qci_controlled_embedded_context", True⟩
 
 theorem pauliXRule_sound :
     ExactOperatorEq (Matrix2.mul Matrix2.pauliX Matrix2.pauliX) Matrix2.identity :=
@@ -219,6 +220,99 @@ theorem hadamardInvolutionRule_qci_embedded_context {n : Nat} (qubit : Fin n)
     applyQciEmbeddedSequence
       (before ++ [⟨qubit, .I⟩] ++ after) initial := by
   exact qciEmbeddedPair_context_rewrite qubit .H .H .I
+    (by simpa [QciSingleQubitGate.operator] using Matrix2.hadamard_sq)
+    before after initial
+
+
+/-- Pauli X involution preserves arbitrary-width contexts with identical,
+target-disjoint positive or negative controls. -/
+theorem pauliXRule_qci_controlled_embedded_context {n : Nat}
+    (qubit : Fin n) (controls : List (QciControl n))
+    (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
+    (before after : List (QciControlledOperation n)) (initial : QubitState n) :
+    applyQciControlledSequence
+      (before ++ [⟨qubit, .X, controls⟩, ⟨qubit, .X, controls⟩] ++ after) initial =
+    applyQciControlledSequence
+      (before ++ [⟨qubit, .I, controls⟩] ++ after) initial := by
+  exact qciControlledPair_context_rewrite qubit controls .X .X .I disjoint
+    (by simpa [QciSingleQubitGate.operator] using Matrix2.pauliX_sq)
+    before after initial
+
+/-- Pauli Y involution preserves arbitrary-width contexts with identical,
+target-disjoint positive or negative controls. -/
+theorem pauliYRule_qci_controlled_embedded_context {n : Nat}
+    (qubit : Fin n) (controls : List (QciControl n))
+    (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
+    (before after : List (QciControlledOperation n)) (initial : QubitState n) :
+    applyQciControlledSequence
+      (before ++ [⟨qubit, .Y, controls⟩, ⟨qubit, .Y, controls⟩] ++ after) initial =
+    applyQciControlledSequence
+      (before ++ [⟨qubit, .I, controls⟩] ++ after) initial := by
+  exact qciControlledPair_context_rewrite qubit controls .Y .Y .I disjoint
+    (by simpa [QciSingleQubitGate.operator] using Matrix2.pauliY_sq)
+    before after initial
+
+/-- Pauli Z involution preserves arbitrary-width contexts with identical,
+target-disjoint positive or negative controls. -/
+theorem pauliZRule_qci_controlled_embedded_context {n : Nat}
+    (qubit : Fin n) (controls : List (QciControl n))
+    (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
+    (before after : List (QciControlledOperation n)) (initial : QubitState n) :
+    applyQciControlledSequence
+      (before ++ [⟨qubit, .Z, controls⟩, ⟨qubit, .Z, controls⟩] ++ after) initial =
+    applyQciControlledSequence
+      (before ++ [⟨qubit, .I, controls⟩] ++ after) initial := by
+  exact qciControlledPair_context_rewrite qubit controls .Z .Z .I disjoint
+    (by simpa [QciSingleQubitGate.operator] using Matrix2.pauliZ_sq)
+    before after initial
+
+/-- Both S/Sdg inverse orders preserve arbitrary-width contexts with identical,
+target-disjoint positive or negative controls. -/
+theorem phaseSAdjointInverseRule_qci_controlled_embedded_context_both_orders
+    {n : Nat} (qubit : Fin n) (controls : List (QciControl n))
+    (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
+    (before after : List (QciControlledOperation n)) (initial : QubitState n) :
+    (applyQciControlledSequence
+      (before ++ [⟨qubit, .S, controls⟩, ⟨qubit, .Sdg, controls⟩] ++ after) initial =
+      applyQciControlledSequence
+        (before ++ [⟨qubit, .I, controls⟩] ++ after) initial) ∧
+    (applyQciControlledSequence
+      (before ++ [⟨qubit, .Sdg, controls⟩, ⟨qubit, .S, controls⟩] ++ after) initial =
+      applyQciControlledSequence
+        (before ++ [⟨qubit, .I, controls⟩] ++ after) initial) := by
+  constructor
+  · exact qciControlledPair_context_rewrite qubit controls .S .Sdg .I disjoint
+      (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseSdg_mul_phaseS)
+      before after initial
+  · exact qciControlledPair_context_rewrite qubit controls .Sdg .S .I disjoint
+      (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseS_mul_phaseSdg)
+      before after initial
+
+/-- S squared equals Z in arbitrary-width contexts with identical,
+target-disjoint positive or negative controls. -/
+theorem phaseSSquareZRule_qci_controlled_embedded_context {n : Nat}
+    (qubit : Fin n) (controls : List (QciControl n))
+    (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
+    (before after : List (QciControlledOperation n)) (initial : QubitState n) :
+    applyQciControlledSequence
+      (before ++ [⟨qubit, .S, controls⟩, ⟨qubit, .S, controls⟩] ++ after) initial =
+    applyQciControlledSequence
+      (before ++ [⟨qubit, .Z, controls⟩] ++ after) initial := by
+  exact qciControlledPair_context_rewrite qubit controls .S .S .Z disjoint
+    (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseS_sq)
+    before after initial
+
+/-- Hadamard involution preserves arbitrary-width contexts with identical,
+target-disjoint positive or negative controls. -/
+theorem hadamardInvolutionRule_qci_controlled_embedded_context {n : Nat}
+    (qubit : Fin n) (controls : List (QciControl n))
+    (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
+    (before after : List (QciControlledOperation n)) (initial : QubitState n) :
+    applyQciControlledSequence
+      (before ++ [⟨qubit, .H, controls⟩, ⟨qubit, .H, controls⟩] ++ after) initial =
+    applyQciControlledSequence
+      (before ++ [⟨qubit, .I, controls⟩] ++ after) initial := by
+  exact qciControlledPair_context_rewrite qubit controls .H .H .I disjoint
     (by simpa [QciSingleQubitGate.operator] using Matrix2.hadamard_sq)
     before after initial
 
