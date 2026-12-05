@@ -309,17 +309,18 @@ theorem controlsMatch_updateQubit {n : Nat}
     (disjoint : ∀ control, control ∈ controls → control.1 ≠ target) :
     controlsMatch controls (updateQubit basis target value) ↔
       controlsMatch controls basis := by
-  constructor <;> intro matches control member
+  constructor <;> intro hmatch control member
   · have different := disjoint control member
-    simpa [updateQubit, different] using matches control member
+    simpa [updateQubit, different] using hmatch control member
   · have different := disjoint control member
-    simpa [updateQubit, different] using matches control member
+    simpa [updateQubit, different] using hmatch control member
 
 /-- Apply a single-qubit matrix only when every positive/negative QCI
 control predicate matches. Otherwise the operation is identity. -/
-def applyControlledEmbedded {n : Nat} (matrix : Matrix2) (target : Fin n)
-    (controls : List (QciControl n)) (state : QubitState n) : QubitState n :=
-  fun output =>
+noncomputable def applyControlledEmbedded {n : Nat} (matrix : Matrix2) (target : Fin n)
+    (controls : List (QciControl n)) (state : QubitState n) : QubitState n := by
+  classical
+  exact fun output =>
     if controlsMatch controls output then
       ∑ input : Bool,
         Matrix2.entry matrix (output target) input *
@@ -332,6 +333,7 @@ theorem applyControlledEmbedded_nil {n : Nat} (matrix : Matrix2)
     (target : Fin n) (state : QubitState n) :
     applyControlledEmbedded matrix target [] state =
       applyEmbedded matrix target state := by
+  classical
   funext output
   simp [applyControlledEmbedded, controlsMatch, applyEmbedded]
 
@@ -345,6 +347,7 @@ theorem applyControlledEmbedded_mul {n : Nat}
     applyControlledEmbedded left target controls
         (applyControlledEmbedded right target controls state) =
       applyControlledEmbedded (Matrix2.mul left right) target controls state := by
+  classical
   funext output
   by_cases active : controlsMatch controls output
   · have activeAfter : ∀ input : Bool,
