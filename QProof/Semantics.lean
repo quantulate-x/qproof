@@ -340,6 +340,24 @@ theorem applyEmbeddedSequence_context_rewrite {n : Nat}
   simpa [applyQciEmbeddedSequence] using
     pairPreserved (applyQciEmbeddedSequence before initial)
 
+/-- An exact single-qubit gate-pair identity lifts to an arbitrary-width
+QCI circuit context when both gates act on the same register position.
+The surrounding sequence may contain gates on any register positions. -/
+theorem qciEmbeddedPair_context_rewrite {n : Nat}
+    (qubit : Fin n) (left right replacement : QciSingleQubitGate)
+    (product : Matrix2.mul right.operator left.operator = replacement.operator)
+    (before after : List (QciEmbeddedOperation n)) (initial : QubitState n) :
+    applyQciEmbeddedSequence
+      (before ++ [⟨qubit, left⟩, ⟨qubit, right⟩] ++ after) initial =
+    applyQciEmbeddedSequence
+      (before ++ [⟨qubit, replacement⟩] ++ after) initial := by
+  apply applyEmbeddedSequence_context_rewrite
+  intro state
+  change applyEmbedded right.operator qubit
+      (applyEmbedded left.operator qubit state) =
+    applyEmbedded replacement.operator qubit state
+  rw [applyEmbedded_mul, product]
+
 /-- Embedding the identity matrix at any register position leaves the
 entire n-qubit state unchanged. -/
 theorem applyEmbedded_identity {n : Nat} (qubit : Fin n)
