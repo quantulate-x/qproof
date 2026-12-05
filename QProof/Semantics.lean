@@ -283,6 +283,36 @@ noncomputable def applyQciEmbeddedSequence {n : Nat}
   operations.foldl (fun state operation => applyQciEmbeddedGate operation state)
     initial
 
+/-- Executing a concatenated gate list is equivalent to executing
+the first list and then the second list. -/
+theorem applyEmbeddedSequence_append {n : Nat}
+    (before after : List (QciEmbeddedOperation n)) (initial : QubitState n) :
+    applyQciEmbeddedSequence (before ++ after) initial =
+      applyQciEmbeddedSequence after (applyQciEmbeddedSequence before initial) := by
+  simp [applyQciEmbeddedSequence, List.foldl_append]
+
+/-- A locally state-preserving adjacent-pair rewrite remains valid under
+arbitrary preceding and following embedded QCI gate sequences. This theorem
+isolates the context-lifting step from the still-to-be-proved local
+embedded-operator composition law. -/
+theorem applyEmbeddedSequence_context_rewrite {n : Nat}
+    {left right replacement : QciEmbeddedOperation n}
+    (pairPreserved : ∀ state : QubitState n,
+      applyQciEmbeddedGate right (applyQciEmbeddedGate left state) =
+        applyQciEmbeddedGate replacement state)
+    (before after : List (QciEmbeddedOperation n)) (initial : QubitState n) :
+    applyQciEmbeddedSequence (before ++ [left, right] ++ after) initial =
+      applyQciEmbeddedSequence (before ++ [replacement] ++ after) initial := by
+  rw [← List.append_assoc, applyEmbeddedSequence_append,
+    applyEmbeddedSequence_append]
+  change applyQciEmbeddedSequence after
+      (applyQciEmbeddedGate right
+        (applyQciEmbeddedGate left (applyQciEmbeddedSequence before initial))) =
+    applyQciEmbeddedSequence after
+      (applyQciEmbeddedGate replacement (applyQciEmbeddedSequence before initial))
+  exact congrArg (applyQciEmbeddedSequence after)
+    (pairPreserved (applyQciEmbeddedSequence before initial))
+
 /-- Embedding the identity matrix at any register position leaves the
 entire n-qubit state unchanged. -/
 theorem applyEmbedded_identity {n : Nat} (qubit : Fin n)
