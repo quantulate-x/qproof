@@ -28,4 +28,4 @@ The CI action additionally enforces the project's allowed axiom set.
 #print axioms QuantulateX.QProof.hadamardInvolutionRule_qci_context
 
 #print axioms QuantulateX.QProof.applyEmbedded_matrix_congr
-#print axioms QuantulateX.QProof.qciEmbeddedGate_matrix_congr
+#print axioms QuantulateX.QProof.applyEmbedded_identity
