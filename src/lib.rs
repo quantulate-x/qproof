@@ -193,6 +193,22 @@ mod tests {
     use super::*;
 
     const LEAN_RULES: &str = include_str!("../QProof/Rules.lean");
+    const LEAN_SEMANTICS: &str = include_str!("../QProof/Semantics.lean");
+
+    fn qci_gate_symbol(gate: quantulate_x_qci::Gate) -> Option<GateSymbol> {
+        use quantulate_x_qci::Gate as QciGate;
+        Some(match gate {
+            QciGate::I => GateSymbol::I,
+            QciGate::X => GateSymbol::X,
+            QciGate::Y => GateSymbol::Y,
+            QciGate::Z => GateSymbol::Z,
+            QciGate::H => GateSymbol::H,
+            QciGate::S => GateSymbol::S,
+            QciGate::Sdg => GateSymbol::Sdg,
+            QciGate::T | QciGate::Tdg | QciGate::Rx | QciGate::Ry | QciGate::Rz
+            | QciGate::Cz | QciGate::Swap => return None,
+        })
+    }
 
     #[test]
     fn catalog_has_unique_stable_ids_and_rule_versions() {
@@ -220,6 +236,45 @@ mod tests {
                     rule.id.stable_name()
                 );
             }
+        }
+    }
+
+    #[test]
+    fn qci_v1_gate_mapping_matches_the_lean_formal_subset() {
+        use quantulate_x_qci::Gate as QciGate;
+
+        let supported = [
+            (QciGate::I, GateSymbol::I, "I", "Matrix2.identity"),
+            (QciGate::X, GateSymbol::X, "X", "Matrix2.pauliX"),
+            (QciGate::Y, GateSymbol::Y, "Y", "Matrix2.pauliY"),
+            (QciGate::Z, GateSymbol::Z, "Z", "Matrix2.pauliZ"),
+            (QciGate::H, GateSymbol::H, "H", "Matrix2.hadamard"),
+            (QciGate::S, GateSymbol::S, "S", "Matrix2.phaseS"),
+            (QciGate::Sdg, GateSymbol::Sdg, "Sdg", "Matrix2.phaseSdg"),
+        ];
+
+        for (qci_gate, symbol, lean_constructor, operator) in supported {
+            assert_eq!(qci_gate_symbol(qci_gate), Some(symbol));
+            assert!(
+                LEAN_SEMANTICS.contains(&format!("  | {lean_constructor}\\n")),
+                "Lean gate constructor missing: {lean_constructor}"
+            );
+            assert!(
+                LEAN_SEMANTICS.contains(&format!(".{lean_constructor} => {operator}")),
+                "Lean operator mapping missing for {lean_constructor}"
+            );
+        }
+
+        for unsupported in [
+            QciGate::T,
+            QciGate::Tdg,
+            QciGate::Rx,
+            QciGate::Ry,
+            QciGate::Rz,
+            QciGate::Cz,
+            QciGate::Swap,
+        ] {
+            assert_eq!(qci_gate_symbol(unsupported), None);
         }
     }
 
