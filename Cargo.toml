@@ -9,4 +9,4 @@ license = "Apache-2.0"
 path = "src/lib.rs"
 
 [dev-dependencies]
-quosep-qci = { git = "https://github.com/quosep/qci", rev = "b2e271783bd74fdbdab45001892e1e78ffbc14de", default-features = false }
+quosep-qci = { git = "https://github.com/quosep/qci", rev = "58230c4e90c189a62f125ded9116c4f4eea54140", default-features = false }
