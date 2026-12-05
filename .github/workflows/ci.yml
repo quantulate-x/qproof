@@ -20,5 +20,5 @@ jobs:
           nanoda-allow-sorry: false
           axiom-audit: true
           axiom-audit-allow: propext,Classical.choice,Quot.sound
-          axiom-audit-root: QuantulateX.QProof
+          axiom-audit-root: QProof
       - run: lake build
