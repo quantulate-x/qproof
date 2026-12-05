@@ -26,3 +26,6 @@ The CI action additionally enforces the project's allowed axiom set.
 #print axioms QuantulateX.QProof.phaseSAdjointInverseRule_qci_context_both_orders
 #print axioms QuantulateX.QProof.phaseSSquareZRule_qci_context
 #print axioms QuantulateX.QProof.hadamardInvolutionRule_qci_context
+
+#print axioms QuantulateX.QProof.applyEmbedded_matrix_congr
+#print axioms QuantulateX.QProof.qciEmbeddedGate_matrix_congr
