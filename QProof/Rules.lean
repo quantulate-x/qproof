@@ -66,8 +66,9 @@ theorem pauliZRule_sound :
   Matrix2.pauliZ_sq
 
 theorem phaseSAdjointInverseRule_sound :
-    ExactOperatorEq (Matrix2.mul Matrix2.phaseS Matrix2.phaseSdg) Matrix2.identity :=
-  Matrix2.phaseS_mul_phaseSdg
+    ExactOperatorEq (Matrix2.mul Matrix2.phaseS Matrix2.phaseSdg) Matrix2.identity ∧
+    ExactOperatorEq (Matrix2.mul Matrix2.phaseSdg Matrix2.phaseS) Matrix2.identity :=
+  ⟨Matrix2.phaseS_mul_phaseSdg, Matrix2.phaseSdg_mul_phaseS⟩
 
 theorem phaseSAdjointInverseRule_sound_reverse :
     ExactOperatorEq (Matrix2.mul Matrix2.phaseSdg Matrix2.phaseS) Matrix2.identity :=
