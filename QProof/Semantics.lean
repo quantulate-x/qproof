@@ -13,6 +13,16 @@ deriving DecidableEq, Repr
 
 namespace Matrix2
 
+@[ext]
+theorem ext {left right : Matrix2}
+    (h00 : left.m00 = right.m00)
+    (h01 : left.m01 = right.m01)
+    (h10 : left.m10 = right.m10)
+    (h11 : left.m11 = right.m11) : left = right := by
+  cases left
+  cases right
+  simp_all
+
 /-- Ordinary matrix multiplication in row-major form. -/
 def mul (left right : Matrix2) : Matrix2 where
   m00 := left.m00 * right.m00 + left.m01 * right.m10
